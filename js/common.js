@@ -63,12 +63,12 @@
     },
     check: function (a, c, t) {
       if (!CFG.SCRIPT_URL) return window.DI_MOCK ? window.DI_MOCK.check(a, c, t) : Promise.reject(new Error('서버 주소(SCRIPT_URL)가 설정되지 않았습니다.'));
-      return fetchRetry(CFG.SCRIPT_URL + '?action=check&a=' + encodeURIComponent(a) + '&c=' + encodeURIComponent(c) + '&t=' + encodeURIComponent(t))
+      return fetchRetry(CFG.SCRIPT_URL + '?action=check&aud=' + encodeURIComponent(a) + '&cohort=' + encodeURIComponent(c) + '&sig=' + encodeURIComponent(t))
         .then(function (r) { return r.json(); });
     },
     link: function (key, a, c) {
       if (!CFG.SCRIPT_URL) return window.DI_MOCK ? window.DI_MOCK.link(key, a, c) : Promise.reject(new Error('서버 주소(SCRIPT_URL)가 설정되지 않았습니다.'));
-      return fetchRetry(CFG.SCRIPT_URL + '?action=link&key=' + encodeURIComponent(key) + '&a=' + encodeURIComponent(a) + '&c=' + encodeURIComponent(c))
+      return fetchRetry(CFG.SCRIPT_URL + '?action=link&key=' + encodeURIComponent(key) + '&aud=' + encodeURIComponent(a) + '&cohort=' + encodeURIComponent(c))
         .then(function (r) { return r.json(); });
     },
     list: function (key) {
