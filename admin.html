@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DI 진단 관리자</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="eyebrow">Data Integrity · Admin Dashboard</div>
+      <h1>DI 진단 결과 관리</h1>
+      <p>응시 결과를 회차·대상별로 모아 보고, 문항 분석과 교육 효과를 확인한 뒤 엑셀이나 SecondBrain 노트로 내보냅니다.</p>
+    </div>
+    <div class="logo-badge"><img src="assets/icp_logo_symbol.png" alt="㈜아이앤씨피(I&amp;CP)" width="72" height="36"></div>
+  </div>
+</header>
+<main class="wrap" style="max-width:1080px">
+  <div id="view" class="stack" aria-live="polite"></div>
+  <p class="small muted noprint"><a href="index.html" style="color:var(--teal)">응시 화면으로 이동</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="js/content.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
