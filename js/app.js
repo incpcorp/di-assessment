@@ -100,8 +100,7 @@
 
   /* ── 1. 진단 안내 (대상은 링크로 고정) ── */
   function vStart() {
-    var a = aud(), lv = {};
-    a.questions.forEach(function (id) { var q = D.QS[id]; lv[q.level] = (lv[q.level] || 0) + 1; });
+    var a = aud();
     var box = el('div', { class: 'stack' });
     if (D.api.mode() === 'demo') box.appendChild(el('div', { class: 'alert info', text: '미리보기(데모) 모드입니다. 제출한 응답은 이 브라우저에만 저장되며 구글 시트로 전송되지 않습니다.' }));
     box.appendChild(el('div', { class: 'card stack' }, [
@@ -110,7 +109,7 @@
       el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('tbody', {}, [
         el('tr', {}, [el('td', { text: '응시 대상' }), el('td', {}, [el('b', { text: a.name }), el('span', { class: 'small muted', text: '  (응시 링크로 지정됨)' })])]),
         el('tr', {}, [el('td', { text: '회차' }), el('td', { class: 'num', text: st.cohort })]),
-        el('tr', {}, [el('td', { text: '지식 진단' }), el('td', {}, [a.questions.length + '문항  ', el('span', { class: 'row', style: 'display:inline-flex;gap:4px' }, ['기초', '중급', '심화'].filter(function (l) { return lv[l]; }).map(function (l) { return el('span', { class: 'tag ' + D.LVTAG[l], text: l + ' ' + lv[l] }); }))])]),
+        el('tr', {}, [el('td', { text: '지식 진단' }), el('td', { text: a.questions.length + '문항 (4지 선다)' })]),
         el('tr', {}, [el('td', { text: a.maturity === 'org' ? '조직 성숙도 진단' : '개인 역량 진단' }), el('td', { text: '18문항 (6영역 × 3)' })]),
         el('tr', {}, [el('td', { text: '예상 시간' }), el('td', { text: '약 ' + a.minutes + '분' + (a.prepost ? ' · 교육 전후 사전/사후 각 1회' : ' · 1회 응시') })])
       ])])]),
@@ -206,7 +205,7 @@
         nav
       ]),
       el('div', { class: 'card' }, [
-        el('div', { class: 'q-head' }, [el('b', { class: 'num', text: 'Q' + (st.qi + 1) }), el('span', { class: 'tag ' + D.LVTAG[q.level], text: q.level }), el('span', { text: D.DOM[q.domain].name })]),
+        el('div', { class: 'q-head' }, [el('b', { class: 'num', text: 'Q' + (st.qi + 1) }), el('span', { text: D.DOM[q.domain].name })]),
         el('div', { class: 'q-stem', id: 'q-stem', text: q.stem }),
         opts,
         el('div', { class: 'row', style: 'margin-top:16px' }, [

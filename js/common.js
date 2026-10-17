@@ -286,7 +286,7 @@
     items.forEach(function (it) {
       var q = QS[it.id];
       rv.appendChild(el('div', { class: 'rv ' + (it.correct ? 'o' : 'x') }, [
-        el('div', { class: 'q-head' }, [el('span', { class: 'tag ' + LVTAG[it.level], text: it.level }), el('span', { text: DOM[it.domain].name }), el('span', { text: it.id }), el('b', { style: 'color:var(--' + (it.correct ? 'green' : 'red') + ')', text: it.correct ? '정답' : '오답' })]),
+        el('div', { class: 'q-head' }, [opts.showLevel ? el('span', { class: 'tag ' + LVTAG[it.level], text: it.level }) : null, el('span', { text: DOM[it.domain].name }), el('span', { text: it.id }), el('b', { style: 'color:var(--' + (it.correct ? 'green' : 'red') + ')', text: it.correct ? '정답' : '오답' })]),
         el('div', { class: 'stem', text: q.stem }),
         el('div', { class: 'ans' }, [
           el('span', { text: '내 답: ' + (it.chosen != null ? KEYS[it.chosen] + ' ' + q.options[it.chosen] : '무응답') }),

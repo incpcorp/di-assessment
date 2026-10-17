@@ -257,7 +257,7 @@
     var m = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': r.profile.name + ' 결과 리포트', onclick: function (e) { if (e.target === m) close(); } }, [
       el('div', { class: 'modal-in' }, [
         el('div', { class: 'modal-bar' }, [el('button', { class: 'btn ghost sm', type: 'button', onclick: close, text: '닫기' })]),
-        el('div', { class: 'wrap', style: 'padding-block:16px' }, [D.renderReport(r)])
+        el('div', { class: 'wrap', style: 'padding-block:16px' }, [D.renderReport(r, { showLevel: true })])
       ])
     ]);
     document.addEventListener('keydown', esc);
