@@ -34,7 +34,23 @@
   function save() { D.store(SAVE_KEY, st); }
   function go(step) { st.step = step; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function aud() { return D.AUD[st.audience]; }
-  function mItems() { return C.maturityItems[aud().maturity]; }
+  function mItems() { return aud().maturity ? C.maturityItems[aud().maturity] : []; }
+  function bank() { return D.BANKS[aud().bank]; }
+  function isCourse() { return bank().kind === 'course'; }
+  function hasQuiz() { return aud().questions.length > 0; }
+  function hasMat() { return !!aud().maturity; }
+  // 대상에 따라 단계가 달라짐: 교육 후 평가=지식만, GLP 진단=성숙도만
+  function flow() {
+    var f = ['start', 'info'];
+    if (hasQuiz()) f.push('quiz');
+    if (hasMat()) f.push('maturity');
+    return f.concat(['review', 'result']);
+  }
+  function nextOf(step) { var f = flow(); return f[f.indexOf(step) + 1]; }
+  function prevOf(step) { var f = flow(); return f[Math.max(0, f.indexOf(step) - 1)]; }
+  function quizName() { return isCourse() ? '교육 후 평가' : '지식 진단'; }
+  function matName() { return D.matLabel(aud().maturity) + ' 진단'; }
+  function noun() { return isCourse() ? '평가' : '진단'; }
 
   // 응시 링크 확인 상태: 'checking' | 'ok' | 'none'(링크 없음) | 'bad'(변조·만료)
   var gate = { state: 'checking', error: '' };
@@ -51,16 +67,23 @@
     }).catch(function (e) { gate = { state: 'bad', error: e.message }; render(); });
   }
 
-  var STEP_NAMES = [['start', '진단 안내'], ['info', '응시자 정보'], ['quiz', '지식 진단'], ['maturity', '성숙도 진단'], ['review', '제출'], ['result', '결과']];
+  function renderHeader() {
+    var h = document.getElementById('hd-title'), sub = document.getElementById('hd-sub');
+    if (!h || gate.state !== 'ok' || !st.audience) return;
+    var b = bank();
+    h.textContent = b.title;
+    if (sub) sub.textContent = b.kind === 'course' ? (b.course || '') + ' — 교육 내용을 잘 이해했는지 확인하는 평가입니다. 제출하면 점수와 다시 볼 교안 장표를 바로 보여 줍니다.'
+      : (hasQuiz() ? '지식 진단과 성숙도 진단을 마치면 점수, 성숙도 단계, 우선 개선할 영역과 실행안을 바로 받아볼 수 있습니다.' : '실무 상황별로 우리 기관의 실제 방식을 고르면 5단계 성숙도와 우선 개선할 영역, 실행안을 바로 받아볼 수 있습니다.');
+  }
   function renderSteps() {
+    renderHeader();
     stepsEl.innerHTML = '';
     stepsEl.hidden = gate.state !== 'ok';
     if (gate.state !== 'ok') return;
-    var idx = STEP_NAMES.findIndex(function (s) { return s[0] === st.step; });
-    STEP_NAMES.forEach(function (s, i) {
-      var label = s[1];
-      if (s[0] === 'maturity' && st.audience) label = aud().maturity === 'org' ? '조직 성숙도' : '개인 역량';
-      stepsEl.appendChild(el('span', { class: i === idx ? 'on' : (i < idx ? 'done' : ''), text: (i + 1) + '. ' + label }));
+    var names = { start: noun() + ' 안내', info: '응시자 정보', quiz: quizName(), maturity: D.matLabel(aud().maturity), review: '제출', result: '결과' };
+    var f = flow(), idx = f.indexOf(st.step);
+    f.forEach(function (s, i) {
+      stepsEl.appendChild(el('span', { class: i === idx ? 'on' : (i < idx ? 'done' : ''), text: (i + 1) + '. ' + names[s] }));
     });
   }
 
@@ -69,7 +92,7 @@
     view.innerHTML = '';
     var fn = gate.state !== 'ok' ? vGate : ({ start: vStart, info: vInfo, quiz: vQuiz, maturity: vMaturity, review: vReview, result: vResult }[st.step] || vStart);
     view.appendChild(fn());
-    view.appendChild(D.footer());
+    view.appendChild(D.footer(gate.state === 'ok' && st.audience ? aud().bank : null));
   }
 
   /* ── 0. 응시 링크 확인 ── */
@@ -79,7 +102,7 @@
     box.appendChild(el('div', { class: 'card stack' }, [
       el('h2', {}, [gate.state === 'bad' ? '응시 링크를 확인할 수 없습니다 ' : '응시 링크로 접속해 주세요 ', el('span', { class: 'en', text: 'Invitation link required' })]),
       gate.state === 'bad' ? el('div', { class: 'alert err', text: gate.error }) : null,
-      el('p', { style: 'margin:0', text: '이 진단은 대상(대학생·신규 입사자·재직자 양성과정·재직자)과 교육 회차마다 전용 링크로만 응시할 수 있습니다. 교육 담당자에게 받은 링크를 주소 그대로 열어 주세요.' }),
+      el('p', { style: 'margin:0', text: '이 진단·평가는 대상과 교육 회차마다 전용 링크로만 응시할 수 있습니다. 교육 담당자에게 받은 링크를 주소 그대로 열어 주세요.' }),
       el('p', { class: 'small muted', style: 'margin:0', text: '문의 ' + C.meta.contact })
     ]));
     if (D.api.mode() === 'demo' && window.DI_MOCK) {
@@ -88,7 +111,7 @@
         el('div', { class: 'aud-grid' }, C.audiences.map(function (a) {
           return el('button', { class: 'aud', type: 'button', onclick: function () {
             P = { a: a.id, c: 'DEMO-01', t: window.DI_MOCK.sign(a.id, 'DEMO-01') }; verify();
-          } }, [el('b', { text: a.name }), el('span', { class: 'meta', text: '데모 링크 · 회차 DEMO-01' })]);
+          } }, [el('b', { text: a.name }), el('span', { class: 'meta', text: D.BANKS[a.bank].title + ' · 데모 링크' })]);
         })),
         el('button', { class: 'btn ghost sm', type: 'button', style: 'justify-self:start', onclick: function () {
           P = { a: 'incumbent', c: 'DEMO-01', t: 'forged-token' }; verify();
@@ -104,13 +127,14 @@
     var box = el('div', { class: 'stack' });
     if (D.api.mode() === 'demo') box.appendChild(el('div', { class: 'alert info', text: '미리보기(데모) 모드입니다. 제출한 응답은 이 브라우저에만 저장되며 구글 시트로 전송되지 않습니다.' }));
     box.appendChild(el('div', { class: 'card stack' }, [
-      el('h2', {}, [a.name + ' 진단 ', el('span', { class: 'en', text: 'Your assessment' })]),
+      el('h2', {}, [a.name + (isCourse() ? ' ' : ' 진단 '), el('span', { class: 'en', text: 'Your assessment' })]),
+      bank().course ? el('div', { class: 'small muted', text: bank().course }) : null,
       el('p', { style: 'margin:0', text: a.desc }),
       el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('tbody', {}, [
         el('tr', {}, [el('td', { text: '응시 대상' }), el('td', {}, [el('b', { text: a.name }), el('span', { class: 'small muted', text: '  (응시 링크로 지정됨)' })])]),
         el('tr', {}, [el('td', { text: '회차' }), el('td', { class: 'num', text: st.cohort })]),
-        el('tr', {}, [el('td', { text: '지식 진단' }), el('td', { text: a.questions.length + '문항 (4지 선다)' })]),
-        el('tr', {}, [el('td', { text: a.maturity === 'org' ? '조직 성숙도 진단' : '개인 역량 진단' }), el('td', { text: '18문항 (6영역 × 3)' })]),
+        hasQuiz() ? el('tr', {}, [el('td', { text: quizName() }), el('td', { text: a.questions.length + '문항 (4지 선다' + (isCourse() ? ' · 실무 판단형' : '') + ')' })]) : null,
+        hasMat() ? el('tr', {}, [el('td', { text: matName() }), el('td', { text: mItems().length + '문항 (6영역 × 3' + (mItems()[0].choices ? ' · 실무 시나리오 선택형' : '') + ')' })]) : null,
         el('tr', {}, [el('td', { text: '예상 시간' }), el('td', { text: '약 ' + a.minutes + '분' + (a.prepost ? ' · 교육 전후 사전/사후 각 1회' : ' · 1회 응시') })])
       ])])]),
       el('p', { class: 'small muted', style: 'margin:0', text: '같은 회차에서는 1인 1회만 제출할 수 있습니다. 중간에 창을 닫아도 같은 브라우저에서 다시 열면 이어서 풀 수 있습니다.' }),
@@ -135,11 +159,11 @@
     var errBox = el('div', { class: 'alert err', hidden: true });
     var kids = [
       el('h2', {}, ['응시자 정보 ', el('span', { class: 'en', text: 'About you' })]),
-      el('p', { text: a.name + ' 대상 진단입니다. 결과 리포트와 교육 효과 분석에 쓰입니다.' }),
+      el('p', { text: a.name + (isCourse() ? ' — 교육 내용 확인용입니다.' : ' 대상 진단입니다.') + ' 결과 리포트와 교육 효과 분석에 쓰입니다.' }),
       el('div', { class: 'form-grid' }, [
         field('f-name', '이름', true, txt('f-name', 'name', '홍길동', 40)),
-        field('f-org', a.maturity === 'org' ? '소속 회사' : '소속(학교·회사)', true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : '예: ○○대학교 생명공학과', 80)),
-        field('f-dept', a.maturity === 'org' ? '부서' : '학과·부서', false, txt('f-dept', 'dept', '', 60)),
+        field('f-org', a.maturity === 'org' ? '소속 회사' : (a.bank !== 'gmp' ? '소속 기관' : '소속(학교·회사)'), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (a.bank !== 'gmp' ? '예: 국가독성과학연구소' : '예: ○○대학교 생명공학과'), 80)),
+        field('f-dept', a.maturity === 'personal' ? '학과·부서' : '부서', false, txt('f-dept', 'dept', '', 60)),
         field('f-job', '직무', false, sel('f-job', 'job', JOBS)),
         field('f-career', '경력', false, sel('f-career', 'career', CAREERS)),
         field('f-email', '이메일(선택)', false, txt('f-email', 'email', 'name@example.com', 120))
@@ -152,7 +176,7 @@
       kids.push(el('div', { class: 'field', style: 'margin-top:14px' }, [el('label', {}, ['교육 전후 구분', el('span', { class: 'req', text: ' *' })]), seg, el('span', { class: 'small muted', text: '교육 시작 전에는 사전, 교육을 마친 뒤에는 사후를 선택하세요. 같은 문항으로 효과를 비교합니다.' })]));
     }
     kids.push(el('div', { class: 'consent' }, [
-      el('div', { text: '[개인정보 수집·이용 안내] 수집 항목: 이름, 소속, 부서, 직무, 경력, 이메일(선택) · 목적: 진단 결과 산출, 교육 효과 분석, 결과 안내 · 보유 기간: 수집일로부터 3년 또는 삭제 요청 시까지 · 동의를 거부할 수 있으나 이 경우 진단에 참여할 수 없습니다. 문의 ' + C.meta.contact }),
+      el('div', { text: '[개인정보 수집·이용 안내] 수집 항목: 이름, 소속, 부서, 직무, 경력, 이메일(선택) · 목적: 평가·진단 결과 산출, 교육 효과 분석, 결과 안내 · 보유 기간: 수집일로부터 3년 또는 삭제 요청 시까지 · 동의를 거부할 수 있으나 이 경우 참여할 수 없습니다. 문의 ' + C.meta.contact }),
       el('label', {}, [el('input', { type: 'checkbox', id: 'f-consent', checked: st.consent ? true : null, onchange: function (e) { st.consent = e.target.checked; save(); } }), '개인정보 수집·이용에 동의합니다. (필수)'])
     ]));
     kids.push(errBox);
@@ -165,11 +189,11 @@
         if (!st.profile.org.trim()) errs.push('소속을 입력해 주세요.');
         if (st.profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.profile.email.trim())) errs.push('이메일 형식을 확인해 주세요.');
         if (a.prepost && !st.phase) errs.push('사전/사후 진단을 선택해 주세요.');
-        if (!st.consent) errs.push('개인정보 수집·이용에 동의해야 진단을 시작할 수 있습니다.');
+        if (!st.consent) errs.push('개인정보 수집·이용에 동의해야 ' + noun() + '을 시작할 수 있습니다.');
         if (errs.length) { errBox.textContent = errs.join('\n'); errBox.hidden = false; return; }
         if (!st.startedAt) st.startedAt = Date.now();
-        go('quiz');
-      }, text: '지식 진단 시작' })
+        go(nextOf('info'));
+      }, text: (hasQuiz() ? quizName() : matName()) + ' 시작' })
     ]));
     kids[kids.length - 1].style.marginTop = '16px';
     var form = el('form', { class: 'card', onsubmit: function (e) { e.preventDefault(); } }, kids);
@@ -200,7 +224,7 @@
     var last = st.qi === ids.length - 1;
     return el('div', { class: 'stack' }, [
       el('div', { class: 'card stack' }, [
-        el('div', { class: 'row' }, [el('b', { text: '지식 진단 ' }), el('span', { class: 'en', text: 'Knowledge check' }), el('div', { class: 'spacer' }), el('span', { class: 'small muted num', text: '응답 ' + answered + ' / ' + ids.length })]),
+        el('div', { class: 'row' }, [el('b', { text: quizName() + ' ' }), el('span', { class: 'en', text: 'Knowledge check' }), el('div', { class: 'spacer' }), el('span', { class: 'small muted num', text: '응답 ' + answered + ' / ' + ids.length })]),
         el('div', { class: 'bar' }, [el('i', { style: 'width:' + (answered / ids.length * 100) + '%' })]),
         nav
       ]),
@@ -209,10 +233,10 @@
         el('div', { class: 'q-stem', id: 'q-stem', text: q.stem }),
         opts,
         el('div', { class: 'row', style: 'margin-top:16px' }, [
-          el('button', { class: 'btn ghost', type: 'button', onclick: function () { if (st.qi > 0) { st.qi--; save(); render(); } else go('info'); }, text: '이전' }),
+          el('button', { class: 'btn ghost', type: 'button', onclick: function () { if (st.qi > 0) { st.qi--; save(); render(); } else go(prevOf('quiz')); }, text: '이전' }),
           el('div', { class: 'spacer' }),
           last
-            ? el('button', { class: 'btn', type: 'button', onclick: function () { go('maturity'); }, text: '다음: ' + (a.maturity === 'org' ? '조직 성숙도' : '개인 역량') + ' 진단' })
+            ? el('button', { class: 'btn', type: 'button', onclick: function () { go(nextOf('quiz')); }, text: '다음: ' + (hasMat() ? matName() : '제출 확인') })
             : el('button', { class: 'btn ghost', type: 'button', onclick: function () { st.qi++; save(); render(); }, text: '다음 문항' })
         ]),
         el('div', { class: 'small muted', style: 'margin-top:8px', text: '키보드 숫자 1~4로도 고를 수 있습니다.' })
@@ -232,39 +256,61 @@
   /* ── 4. 성숙도 진단 ── */
   function vMaturity() {
     var a = aud(), items = mItems(), scale = C.scales[a.maturity];
+    var scenario = !!(items[0] && items[0].choices);
     var answered = items.filter(function (it) { return st.maturity[it.id] != null; }).length;
     var counter = el('span', { class: 'small muted num', text: '응답 ' + answered + ' / ' + items.length });
     var bar = el('i', { style: 'width:' + (answered / items.length * 100) + '%' });
+    function tick() {
+      var n = items.filter(function (x) { return st.maturity[x.id] != null; }).length;
+      counter.textContent = '응답 ' + n + ' / ' + items.length; bar.style.width = (n / items.length * 100) + '%';
+    }
     var groups = el('div', { class: 'stack' });
-    C.domains.forEach(function (d) {
+    D.audDomains(a).forEach(function (d) {
       var g = el('div', { class: 'card m-domain' }, [el('h3', {}, [d.id + ' ' + d.name, el('span', { class: 'en', text: d.en })])]);
       items.filter(function (it) { return it.domain === d.id; }).forEach(function (it) {
-        var row = el('div', { class: 'scale', role: 'radiogroup', 'aria-label': it.text });
-        scale.forEach(function (sc) {
-          row.appendChild(el('button', {
-            type: 'button', role: 'radio', 'aria-checked': st.maturity[it.id] === sc.v ? 'true' : 'false', 'aria-pressed': st.maturity[it.id] === sc.v ? 'true' : 'false', title: sc.hint,
-            onclick: function () {
-              st.maturity[it.id] = sc.v; save();
-              row.querySelectorAll('button').forEach(function (b, bi) { var on = scale[bi].v === sc.v; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
-              var n = items.filter(function (x) { return st.maturity[x.id] != null; }).length;
-              counter.textContent = '응답 ' + n + ' / ' + items.length; bar.style.width = (n / items.length * 100) + '%';
-            }
-          }, [el('b', { text: String(sc.v) }), sc.label]));
-        });
+        var row;
+        if (scenario) {
+          row = el('div', { class: 'opts', role: 'radiogroup', 'aria-label': it.text });
+          it.choices.forEach(function (c, ci) {
+            row.appendChild(el('button', {
+              class: 'opt', type: 'button', role: 'radio', 'aria-checked': st.maturity[it.id] === c[0] ? 'true' : 'false', 'aria-pressed': st.maturity[it.id] === c[0] ? 'true' : 'false',
+              onclick: function () {
+                st.maturity[it.id] = c[0]; save();
+                row.querySelectorAll('button').forEach(function (b, bi) { var on = it.choices[bi][0] === c[0]; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
+                tick();
+              }
+            }, [el('span', { class: 'k', text: 'ABCDE'.charAt(ci) }), el('span', { text: c[1] })]));
+          });
+        } else {
+          row = el('div', { class: 'scale', role: 'radiogroup', 'aria-label': it.text });
+          scale.forEach(function (sc) {
+            row.appendChild(el('button', {
+              type: 'button', role: 'radio', 'aria-checked': st.maturity[it.id] === sc.v ? 'true' : 'false', 'aria-pressed': st.maturity[it.id] === sc.v ? 'true' : 'false', title: sc.hint,
+              onclick: function () {
+                st.maturity[it.id] = sc.v; save();
+                row.querySelectorAll('button').forEach(function (b, bi) { var on = scale[bi].v === sc.v; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
+                tick();
+              }
+            }, [el('b', { text: String(sc.v) }), sc.label]));
+          });
+        }
         g.appendChild(el('div', { class: 'm-item' }, [el('p', { text: it.text }), row]));
       });
       groups.appendChild(g);
     });
+    var guide = scenario
+      ? '각 상황에서 우리 기관이 실제로 하고 있는 방식을 고르세요. 문서·기록이나 최근 12개월 사례로 보여 줄 수 있는 것만 해당합니다. 두 개가 비슷하게 맞으면 더 기본적인 쪽을 고르세요. 정답을 맞히는 것이 아니라 기관의 현재 수준(L1~L5)을 진단합니다.'
+      : (a.maturity === 'org' ? '소속 조직의 현재 모습에 가장 가까운 단계를 고르세요. 바람직한 모습이 아니라 실제 모습을 기준으로 답해야 정확한 진단이 나옵니다.' : '지금 나의 수준에 가장 가까운 단계를 고르세요. 정답은 없으며 학습 방향을 찾는 데 쓰입니다.');
     return el('div', { class: 'stack' }, [
       el('div', { class: 'card stack' }, [
-        el('div', { class: 'row' }, [el('b', { text: a.maturity === 'org' ? '조직 성숙도 진단 ' : '개인 역량 진단 ' }), el('span', { class: 'en', text: a.maturity === 'org' ? 'Organizational maturity' : 'Personal competency' }), el('div', { class: 'spacer' }), counter]),
+        el('div', { class: 'row' }, [el('b', { text: matName() + ' ' }), el('span', { class: 'en', text: a.maturity === 'org' ? 'Organizational maturity' : (a.maturity === 'glp' ? 'GLP test facility maturity' : 'Personal competency') }), el('div', { class: 'spacer' }), counter]),
         el('div', { class: 'bar' }, [bar]),
-        el('p', { class: 'small muted', style: 'margin:0', text: a.maturity === 'org' ? '소속 조직의 현재 모습에 가장 가까운 단계를 고르세요. 바람직한 모습이 아니라 실제 모습을 기준으로 답해야 정확한 진단이 나옵니다.' : '지금 나의 수준에 가장 가까운 단계를 고르세요. 정답은 없으며 학습 방향을 찾는 데 쓰입니다.' }),
-        el('div', { class: 'legend' }, scale.map(function (sc) { return el('div', {}, [el('b', { text: sc.v + ' ' + sc.label }), el('br'), sc.hint]); }))
+        el('p', { class: 'small muted', style: 'margin:0', text: guide }),
+        scenario ? null : el('div', { class: 'legend' }, scale.map(function (sc) { return el('div', {}, [el('b', { text: sc.v + ' ' + sc.label }), el('br'), sc.hint]); }))
       ]),
       groups,
       el('div', { class: 'row' }, [
-        el('button', { class: 'btn ghost', type: 'button', onclick: function () { st.qi = aud().questions.length - 1; go('quiz'); }, text: '이전' }),
+        el('button', { class: 'btn ghost', type: 'button', onclick: function () { if (hasQuiz()) st.qi = a.questions.length - 1; go(prevOf('maturity')); }, text: '이전' }),
         el('div', { class: 'spacer' }),
         el('button', { class: 'btn', type: 'button', onclick: function () { go('review'); }, text: '다음: 제출 확인' })
       ])
@@ -284,7 +330,7 @@
         submissionId: st.submissionId, audience: st.audience, cohort: st.cohort, token: st.token, phase: st.phase,
         profile: st.profile, consent: st.consent, answers: st.answers, maturity: st.maturity,
         durationSec: st.startedAt ? Math.round((Date.now() - st.startedAt) / 1000) : 0,
-        client: 'web-1.0'
+        client: 'web-2.0'
       };
       D.api.submit(payload).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || '알 수 없는 오류');
@@ -296,28 +342,28 @@
       });
     });
     var list = [];
-    if (qMiss.length) list.push(el('div', { class: 'alert info' }, ['지식 진단 미응답 ' + qMiss.length + '문항: ',
+    if (qMiss.length) list.push(el('div', { class: 'alert info' }, [quizName() + ' 미응답 ' + qMiss.length + '문항: ',
       el('span', {}, qMiss.map(function (id) { var i = a.questions.indexOf(id); return el('button', { class: 'btn ghost sm', type: 'button', style: 'margin:2px', onclick: function () { st.qi = i; go('quiz'); }, text: 'Q' + (i + 1) }); }))]));
-    if (mMiss.length) list.push(el('div', { class: 'alert info' }, ['성숙도 진단 미응답 ' + mMiss.length + '문항 ', el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { go('maturity'); }, text: '성숙도 진단으로' })]));
+    if (mMiss.length) list.push(el('div', { class: 'alert info' }, [matName() + ' 미응답 ' + mMiss.length + '문항 ', el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { go('maturity'); }, text: matName() + '으로' })]));
     return el('div', { class: 'card stack' }, [
       el('h2', {}, ['제출 확인 ', el('span', { class: 'en', text: 'Submit' })]),
       el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('tbody', {}, [
         el('tr', {}, [el('td', { text: '대상' }), el('td', { text: a.name + (st.phase ? ' · ' + st.phase + ' 진단' : '') })]),
         el('tr', {}, [el('td', { text: '응시자' }), el('td', { text: [st.profile.name, st.profile.org, st.profile.dept].filter(Boolean).join(' · ') })]),
         el('tr', {}, [el('td', { text: '회차 코드' }), el('td', { text: st.cohort || '(없음)' })]),
-        el('tr', {}, [el('td', { text: '지식 진단' }), el('td', { class: 'num', text: (a.questions.length - qMiss.length) + ' / ' + a.questions.length + ' 응답' })]),
-        el('tr', {}, [el('td', { text: '성숙도 진단' }), el('td', { class: 'num', text: (mItems().length - mMiss.length) + ' / ' + mItems().length + ' 응답' })])
+        hasQuiz() ? el('tr', {}, [el('td', { text: quizName() }), el('td', { class: 'num', text: (a.questions.length - qMiss.length) + ' / ' + a.questions.length + ' 응답' })]) : null,
+        hasMat() ? el('tr', {}, [el('td', { text: matName() }), el('td', { class: 'num', text: (mItems().length - mMiss.length) + ' / ' + mItems().length + ' 응답' })]) : null
       ])])]),
       list.length ? el('div', { class: 'stack' }, list) : el('div', { class: 'alert ok', text: '모든 문항에 답했습니다. 제출하면 수정할 수 없습니다.' }),
       msg,
-      el('div', { class: 'row' }, [el('button', { class: 'btn ghost', type: 'button', onclick: function () { go('maturity'); }, text: '이전' }), el('div', { class: 'spacer' }), btn])
+      el('div', { class: 'row' }, [el('button', { class: 'btn ghost', type: 'button', onclick: function () { if (!hasMat()) st.qi = a.questions.length - 1; go(prevOf('review')); }, text: '이전' }), el('div', { class: 'spacer' }), btn])
     ]);
   }
 
   /* ── 6. 결과 ── */
   function vResult() {
     if (!st.result) { st.step = 'review'; return vReview(); }
-    var box = D.renderReport({ profile: st.profile, audience: st.audience, phase: st.phase, cohort: st.cohort, submittedAt: st.submittedAt, result: st.result });
+    var box = D.renderReport({ profile: st.profile, audience: st.audience, phase: st.phase, cohort: st.cohort, submittedAt: st.submittedAt, result: st.result, maturityAnswers: st.maturity });
     box.appendChild(el('div', { class: 'card row noprint' }, [
       el('span', { class: 'small muted', text: '결과가 저장되었습니다. 제출번호 ' + (st.savedId || st.submissionId) }),
       el('div', { class: 'spacer' }),

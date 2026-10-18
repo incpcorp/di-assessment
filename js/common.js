@@ -23,6 +23,11 @@
   var AUD = indexBy(C.audiences, 'id');
   var QS = indexBy(C.questions, 'id');
   var LEVELS = indexBy(C.levels, 'name');
+  var BANKS = indexBy(C.banks, 'id');
+  function audDomains(aud) { return (aud && aud.domains ? aud.domains : []).map(function (id) { return DOM[id]; }); }
+  function bankDomains(bankId) { return C.domains.filter(function (d) { return d.bank === bankId; }); }
+  function matLabel(type) { return type === 'org' ? '조직 성숙도' : (type === 'glp' ? 'GLP 시험기관 성숙도' : '개인 역량'); }
+  function levelLabel(name) { var l = LEVELS[name]; return l && l.note ? name + '(' + l.note.replace(' 중심', '') + ')' : name; }
   function fmtDate(iso) {
     var d = new Date(iso); if (isNaN(d)) return String(iso || '');
     function p(n) { return n < 10 ? '0' + n : n; }
@@ -115,8 +120,9 @@
     return n;
   }
   /** 6영역 레이더 — series: [{label, color, values:{D1:0..5}, dash}] */
-  function radar(series) {
-    var W = 440, H = 356, cx = W / 2, cy = 170, R = 104, n = C.domains.length;
+  function radar(series, doms) {
+    doms = doms || C.domains;
+    var W = 440, H = 356, cx = W / 2, cy = 170, R = 104, n = doms.length;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '영역별 진단 레이더 차트' });
     function pt(i, v) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / n;
@@ -128,7 +134,7 @@
       svg.appendChild(s('polygon', { points: ring.join(' '), fill: g % 2 ? 'var(--panel)' : 'none', stroke: 'var(--border)', 'stroke-width': 1 }));
       svg.appendChild(s('text', { x: cx + 3, y: cy - R * g / 5 - 2, 'font-size': 9.5 }, [String(g)]));
     }
-    C.domains.forEach(function (d, i) {
+    doms.forEach(function (d, i) {
       var e = pt(i, 5);
       svg.appendChild(s('line', { x1: cx, y1: cy, x2: e[0], y2: e[1], stroke: 'var(--border)' }));
       var lp = pt(i, 6.0);
@@ -136,7 +142,7 @@
       // 긴 영역명은 '·' 또는 공백에서 두 줄로 나눠 잘리지 않게
       var lines = [d.name];
       if (d.name.length > 7) {
-        var cut = d.name.indexOf('·') > 0 ? d.name.indexOf('·') + 1 : d.name.indexOf(' ');
+        var cut = d.name.indexOf('·') > 0 ? d.name.indexOf('·') + 1 : (d.name.indexOf(' — ') > 0 ? d.name.indexOf(' — ') : d.name.indexOf(' '));
         if (cut > 0) lines = [d.name.slice(0, cut), d.name.slice(cut).trim()];
       }
       var top = Math.abs(lp[0] - cx) < 8 && lp[1] < cy;
@@ -146,9 +152,9 @@
       svg.appendChild(t);
     });
     series.forEach(function (sr) {
-      var pts = C.domains.map(function (d, i) { var v = sr.values[d.id]; return pt(i, v == null ? 0 : v).join(','); });
+      var pts = doms.map(function (d, i) { var v = sr.values[d.id]; return pt(i, v == null ? 0 : v).join(','); });
       svg.appendChild(s('polygon', { points: pts.join(' '), fill: sr.color, 'fill-opacity': .16, stroke: sr.color, 'stroke-width': 2.2, 'stroke-dasharray': sr.dash || '' }));
-      C.domains.forEach(function (d, i) {
+      doms.forEach(function (d, i) {
         var v = sr.values[d.id]; if (v == null) return;
         var p = pt(i, v);
         svg.appendChild(s('circle', { cx: p[0], cy: p[1], r: 3.4, fill: sr.color }));
@@ -182,18 +188,21 @@
   }
 
   /* ───── 개인 결과 리포트 ─────
-     rec = { profile, audience, phase, cohort, submittedAt, answers, result } */
+     rec = { profile, audience, phase, cohort, submittedAt, answers, result }
+     지식만(교육 후 평가) · 성숙도만(GLP 진단) · 둘 다(GMP 진단) 모두 처리 */
   function renderReport(rec, opts) {
     opts = opts || {};
     var r = rec.result, aud = AUD[rec.audience] || AUD[r.audience];
-    var k = r.knowledge, m = r.maturity;
+    var k = r.knowledge, m = r.maturity, doms = audDomains(aud);
+    var bank = BANKS[aud ? aud.bank : r.bank] || {};
+    var isCourse = bank.kind === 'course';
     var root = el('div', { class: 'stack' });
     var p = rec.profile || {};
 
     root.appendChild(el('div', { class: 'card' }, [
       el('div', { class: 'row' }, [
         el('div', { class: 'stack', style: 'gap:4px' }, [
-          el('h2', { text: '진단 결과 리포트' }),
+          el('h2', { text: isCourse ? '교육 후 평가 결과' : '진단 결과 리포트' }),
           el('div', { class: 'muted small', text: [p.name, p.org, p.dept].filter(Boolean).join(' · ') }),
           el('div', { class: 'muted small', text: [aud ? aud.name : '', rec.phase ? rec.phase + ' 진단' : '', rec.cohort ? '회차 ' + rec.cohort : '', fmtDate(rec.submittedAt)].filter(Boolean).join(' · ') })
         ]),
@@ -204,128 +213,179 @@
       ])
     ]));
 
-    var low = m.lowest.length >= C.domains.length ? '모든 영역이 같은 수준'
-      : m.lowest.slice(0, 2).map(function (id) { return DOM[id].name; }).join(', ') + (m.lowest.length > 2 ? ' 외 ' + (m.lowest.length - 2) + '개' : '');
-    var allTop = r.priorities[0].priority < 0.05; // 성숙도 거의 만점 + 오답 없음
-    root.appendChild(el('div', { class: 'kpis' }, [
-      el('div', { class: 'kpi' }, [
-        el('span', { class: 'l', text: '지식 진단 점수 · Knowledge' }),
-        el('span', { class: 'v' }, [String(k.score), el('small', { text: ' / 100' })]),
-        el('span', { class: 'd' }, [el('span', { class: 'pill g' + k.grade, text: k.gradeName }), ' 정답 ' + k.correct + '/' + k.total])
-      ]),
-      el('div', { class: 'kpi' }, [
-        el('span', { class: 'l', text: (r.maturityType === 'org' ? '조직 성숙도' : '개인 역량') + ' 평균 · Maturity' }),
-        el('span', { class: 'v' }, [m.overall.toFixed(2), el('small', { text: ' / 5' })]),
-        el('span', { class: 'd' }, [el('span', { class: 'pill ' + levelClass(m.levelName), text: m.levelName + ' 단계' })])
-      ]),
-      el('div', { class: 'kpi' }, [
-        el('span', { class: 'l', text: '최우선 개선 영역 · Focus' }),
-        el('span', { class: 'v', style: 'font-size:20px;padding-top:6px', text: allTop ? '현 수준 유지' : DOM[r.priorities[0].domain].name }),
-        el('span', { class: 'd', text: allTop ? '모든 영역이 최고 수준입니다' : '가장 낮은 성숙도: ' + low })
-      ])
+    var top = r.priorities[0];
+    var allTop = !top || top.priority < 0.05;
+    var kpis = [];
+    if (k) kpis.push(el('div', { class: 'kpi' }, [
+      el('span', { class: 'l', text: (isCourse ? '평가 점수' : '지식 진단 점수') + ' · Knowledge' }),
+      el('span', { class: 'v' }, [String(k.score), el('small', { text: ' / 100' })]),
+      el('span', { class: 'd' }, [el('span', { class: 'pill g' + k.grade, text: k.gradeName }), ' 정답 ' + k.correct + '/' + k.total])
     ]));
+    if (m) kpis.push(el('div', { class: 'kpi' }, [
+      el('span', { class: 'l', text: matLabel(r.maturityType) + ' 평균 · Maturity' }),
+      el('span', { class: 'v' }, [m.overall.toFixed(2), el('small', { text: ' / 5' })]),
+      el('span', { class: 'd' }, [el('span', { class: 'pill ' + levelClass(m.levelName), text: 'L' + m.level + ' ' + levelLabel(m.levelName) + ' 단계' })])
+    ]));
+    var low = '';
+    if (m) low = m.lowest.length >= doms.length ? '모든 영역이 같은 수준'
+      : m.lowest.slice(0, 2).map(function (id) { return DOM[id].name; }).join(', ') + (m.lowest.length > 2 ? ' 외 ' + (m.lowest.length - 2) + '개' : '');
+    kpis.push(el('div', { class: 'kpi' }, [
+      el('span', { class: 'l', text: (isCourse ? '다시 볼 장' : '최우선 개선 영역') + ' · Focus' }),
+      el('span', { class: 'v', style: 'font-size:20px;padding-top:6px', text: allTop ? (isCourse ? '없음 — 전 문항 정답' : '현 수준 유지') : DOM[top.domain].name }),
+      el('span', { class: 'd', text: allTop ? (isCourse ? '모든 장의 핵심을 이해했습니다' : '모든 영역이 최고 수준입니다') : (m ? '가장 낮은 성숙도: ' + low : '오답이 가장 많은 장') })
+    ]));
+    root.appendChild(el('div', { class: 'kpis' }, kpis));
 
     root.appendChild(el('div', { class: 'card stack' }, [
-      el('h2', {}, ['종합 진단 ', el('span', { class: 'en', text: 'Summary' })]),
+      el('h2', {}, ['종합 ', el('span', { class: 'en', text: 'Summary' })]),
       el('p', { style: 'margin:0', text: summaryText(r, aud) })
     ]));
 
     // 영역별 차트 + 표
     var kv = {}, mv = {};
-    C.domains.forEach(function (d) {
-      mv[d.id] = m.byDomain[d.id].avg;
-      var kd = k.byDomain[d.id];
+    doms.forEach(function (d) {
+      if (m) mv[d.id] = m.byDomain[d.id].avg;
+      var kd = k && k.byDomain[d.id];
       kv[d.id] = kd && kd.total ? kd.correct / kd.total * 5 : null;
     });
+    var chart;
+    if (m) {
+      var series = [{ label: matLabel(r.maturityType) + '(1~5)', color: 'var(--teal)', values: mv }];
+      if (k) series.push({ label: '지식 정답률(5점 환산)', color: 'var(--amber)', values: kv, dash: '5 4' });
+      chart = radar(series, doms);
+    } else {
+      chart = hbars(doms.map(function (d) {
+        var kd = k.byDomain[d.id], v = kd.total ? kd.correct / kd.total : 0;
+        return { label: d.name.length > 12 ? d.name.slice(0, 11) + '…' : d.name, value: v, max: 1, note: kd.correct + '/' + kd.total, color: v < 0.6 ? 'var(--red)' : (v < 1 ? 'var(--amber)' : 'var(--teal)') };
+      }), { label: '장별 정답', labelWidth: 150 });
+    }
+    var head = [el('th', { text: isCourse ? '장' : '영역' })];
+    if (m) head.push(el('th', { class: 'num', text: '성숙도' }), el('th', { text: '단계' }));
+    if (k) head.push(el('th', { class: 'num', text: isCourse ? '정답' : '지식' }));
+    if (isCourse) head.push(el('th', { text: '교안' }));
     var tbody = el('tbody');
-    C.domains.forEach(function (d) {
-      var md = m.byDomain[d.id], kd = k.byDomain[d.id];
-      tbody.appendChild(el('tr', {}, [
-        el('td', { text: d.name }),
-        el('td', { class: 'num' }, [el('span', { class: 'mbar' }, [el('i', { style: 'width:' + (md.avg / 5 * 100) + '%' })]), md.avg.toFixed(2)]),
-        el('td', {}, [el('span', { class: 'pill ' + levelClass(md.level), text: md.level })]),
-        el('td', { class: 'num', text: kd && kd.total ? kd.correct + '/' + kd.total : '–' })
-      ]));
+    doms.forEach(function (d) {
+      var cells = [el('td', { text: d.name })];
+      if (m) {
+        var md = m.byDomain[d.id];
+        cells.push(el('td', { class: 'num' }, [el('span', { class: 'mbar' }, [el('i', { style: 'width:' + (md.avg / 5 * 100) + '%' })]), md.avg.toFixed(2)]),
+          el('td', {}, [el('span', { class: 'pill ' + levelClass(md.level), text: levelLabel(md.level) })]));
+      }
+      if (k) { var kd = k.byDomain[d.id]; cells.push(el('td', { class: 'num', text: kd && kd.total ? kd.correct + '/' + kd.total : '–' })); }
+      if (isCourse) cells.push(el('td', { class: 'num', text: d.slides || '' }));
+      tbody.appendChild(el('tr', {}, cells));
     });
     root.appendChild(el('div', { class: 'card stack' }, [
-      el('h2', {}, ['영역별 진단 ', el('span', { class: 'en', text: 'By Domain' })]),
+      el('h2', {}, [isCourse ? '장별 결과 ' : '영역별 진단 ', el('span', { class: 'en', text: isCourse ? 'By Chapter' : 'By Domain' })]),
       el('div', { class: 'stack' }, [
-        el('div', { class: 'chart', style: 'max-width:460px;width:100%;margin:0 auto' }, [radar([
-          { label: (r.maturityType === 'org' ? '조직 성숙도' : '개인 역량') + '(1~5)', color: 'var(--teal)', values: mv },
-          { label: '지식 정답률(5점 환산)', color: 'var(--amber)', values: kv, dash: '5 4' }
-        ])]),
-        el('div', { class: 'tbl-wrap' }, [el('table', {}, [
-          el('thead', {}, [el('tr', {}, [el('th', { text: '영역' }), el('th', { class: 'num', text: '성숙도' }), el('th', { text: '단계' }), el('th', { class: 'num', text: '지식' })])]),
-          tbody
-        ])])
+        el('div', { class: 'chart', style: 'max-width:460px;width:100%;margin:0 auto' }, [chart]),
+        el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('thead', {}, [el('tr', {}, head)]), tbody])])
       ]),
-      el('div', { class: 'muted small', text: '성숙도 5단계: ' + C.levels.map(function (l) { return l.name + '(' + l.min.toFixed(1) + '~)'; }).join(' → ') })
+      m ? el('div', { class: 'muted small', text: '성숙도 5단계: ' + C.levels.map(function (l) { return 'L' + l.id + ' ' + levelLabel(l.name) + '(' + l.min.toFixed(1) + '~)'; }).join(' → ') }) : null
     ]));
 
-    // 개선안
-    var pri = el('div', { class: 'pri' });
+    // 개선안 / 복습 안내
     var SEV = { high: '높음', medium: '중간', low: '낮음' };
-    r.priorities.slice(0, 3).forEach(function (pr) {
-      var kn = pr.knowledge ? ' · 지식 ' + pr.knowledge.correct + '/' + pr.knowledge.total : '';
-      pri.appendChild(el('div', { class: 'pri-card ' + pr.severity }, [
-        el('h3', {}, [pr.rank + '순위 · ' + DOM[pr.domain].name, el('span', { class: 'sev ' + pr.severity, text: '우선순위 ' + SEV[pr.severity] })]),
-        el('div', { class: 'muted small', text: '성숙도 ' + pr.maturity.toFixed(2) + ' (' + levelOf(pr.maturity).name + ')' + kn }),
-        el('ul', {}, pr.actions.map(function (a) { return el('li', { text: a }); }))
+    var pris = r.priorities.filter(function (pr) { return pr.actions.length; }).slice(0, 3);
+    if (pris.length) {
+      var pri = el('div', { class: 'pri' });
+      pris.forEach(function (pr, i) {
+        var bits = [];
+        if (pr.maturity != null) bits.push('성숙도 ' + pr.maturity.toFixed(2) + ' (' + levelLabel(levelOf(pr.maturity).name) + ')');
+        if (pr.knowledge) bits.push((isCourse ? '정답 ' : '지식 ') + pr.knowledge.correct + '/' + pr.knowledge.total);
+        pri.appendChild(el('div', { class: 'pri-card ' + pr.severity }, [
+          el('h3', {}, [(i + 1) + '순위 · ' + DOM[pr.domain].name, el('span', { class: 'sev ' + pr.severity, text: '우선순위 ' + SEV[pr.severity] })]),
+          el('div', { class: 'muted small', text: bits.join(' · ') }),
+          el('ul', {}, pr.actions.map(function (a) { return el('li', { text: a }); }))
+        ]));
+      });
+      var how = m && k ? '우선순위 = 성숙도 격차 60% + 지식 오답률 40%로 계산했습니다.' : (m ? '우선순위는 성숙도가 낮은 영역 순입니다.' : '오답이 많은 장부터 교안을 다시 보세요.');
+      root.appendChild(el('div', { class: 'card stack' }, [
+        el('h2', {}, [isCourse ? '다시 볼 내용 ' : '개선 우선순위와 실행안 ', el('span', { class: 'en', text: isCourse ? 'Review Guide' : 'Action Plan' })]),
+        el('p', { class: 'muted small', style: 'margin:0', text: how + (isCourse ? '' : ' 상위 3개 영역부터 실행하세요.') }),
+        pri
       ]));
-    });
-    root.appendChild(el('div', { class: 'card stack' }, [
-      el('h2', {}, ['개선 우선순위와 실행안 ', el('span', { class: 'en', text: 'Action Plan' })]),
-      el('p', { class: 'muted small', style: 'margin:0', text: '우선순위 = 성숙도 격차 60% + 지식 오답률 40%로 계산했습니다. 상위 3개 영역부터 실행하세요.' }),
-      pri
-    ]));
+    }
+
+    // GLP 시나리오형: 내가 고른 응답 확인
+    if (m && opts.answers !== false && rec.maturityAnswers && C.maturityItems[r.maturityType] && C.maturityItems[r.maturityType][0].choices) {
+      var lst = el('div', { class: 'review' });
+      C.maturityItems[r.maturityType].forEach(function (it) {
+        var v = rec.maturityAnswers[it.id], txt = '';
+        it.choices.forEach(function (c) { if (c[0] === v) txt = c[1]; });
+        lst.appendChild(el('div', { class: 'rv' }, [
+          el('div', { class: 'q-head' }, [el('span', { text: DOM[it.domain].name }), el('span', { text: it.id }), el('b', { text: 'L' + v + ' ' + levelLabel(C.levels[v - 1].name) })]),
+          el('div', { class: 'stem', text: it.text }),
+          el('div', { class: 'ans', text: '내 응답: ' + txt })
+        ]));
+      });
+      root.appendChild(el('div', { class: 'card stack' }, [
+        el('h2', {}, ['응답 확인 ', el('span', { class: 'en', text: 'Your answers' })]),
+        el('details', {}, [el('summary', { text: '18문항 응답과 해당 수준 보기' }), lst])
+      ]));
+    }
 
     // 문항별 해설 (오답 먼저)
-    var items = k.items.slice().sort(function (a, b) { return (a.correct ? 1 : 0) - (b.correct ? 1 : 0); });
-    var wrong = items.filter(function (x) { return !x.correct; }).length;
-    var rv = el('div', { class: 'review' });
-    items.forEach(function (it) {
-      var q = QS[it.id];
-      rv.appendChild(el('div', { class: 'rv ' + (it.correct ? 'o' : 'x') }, [
-        el('div', { class: 'q-head' }, [opts.showLevel ? el('span', { class: 'tag ' + LVTAG[it.level], text: it.level }) : null, el('span', { text: DOM[it.domain].name }), el('span', { text: it.id }), el('b', { style: 'color:var(--' + (it.correct ? 'green' : 'red') + ')', text: it.correct ? '정답' : '오답' })]),
-        el('div', { class: 'stem', text: q.stem }),
-        el('div', { class: 'ans' }, [
-          el('span', { text: '내 답: ' + (it.chosen != null ? KEYS[it.chosen] + ' ' + q.options[it.chosen] : '무응답') }),
-          it.correct ? null : el('span', { style: 'color:var(--green);font-weight:700', text: '정답: ' + KEYS[it.answer] + ' ' + q.options[it.answer] })
-        ]),
-        el('div', { class: 'exp', text: it.explanation }),
-        el('div', {}, [el('span', { class: 'ref' }, [el('b', { text: 'Ref.' }), it.ref])])
+    if (k) {
+      var items = k.items.slice().sort(function (a, b) { return (a.correct ? 1 : 0) - (b.correct ? 1 : 0); });
+      var wrong = items.filter(function (x) { return !x.correct; }).length;
+      var rv = el('div', { class: 'review' });
+      items.forEach(function (it) {
+        var q = QS[it.id];
+        rv.appendChild(el('div', { class: 'rv ' + (it.correct ? 'o' : 'x') }, [
+          el('div', { class: 'q-head' }, [opts.showLevel ? el('span', { class: 'tag ' + LVTAG[it.level], text: it.level }) : null, el('span', { text: DOM[it.domain].name }), el('span', { text: it.id }), el('b', { style: 'color:var(--' + (it.correct ? 'green' : 'red') + ')', text: it.correct ? '정답' : '오답' })]),
+          el('div', { class: 'stem', text: q.stem }),
+          el('div', { class: 'ans' }, [
+            el('span', { text: '내 답: ' + (it.chosen != null ? KEYS[it.chosen] + ' ' + q.options[it.chosen] : '무응답') }),
+            it.correct ? null : el('span', { style: 'color:var(--green);font-weight:700', text: '정답: ' + KEYS[it.answer] + ' ' + q.options[it.answer] })
+          ]),
+          el('div', { class: 'exp', text: it.explanation }),
+          el('div', {}, [el('span', { class: 'ref' }, [el('b', { text: 'Ref.' }), it.ref])])
+        ]));
+      });
+      root.appendChild(el('div', { class: 'card stack' }, [
+        el('h2', {}, ['문항별 해설 ', el('span', { class: 'en', text: 'Answer Review' })]),
+        isCourse ? el('p', { class: 'muted small', style: 'margin:0', text: '해설이 두 번째 강의입니다. 맞힌 문항도 해설을 읽어 보세요.' }) : null,
+        el('details', { open: wrong > 0 ? true : null }, [el('summary', { text: '오답 ' + wrong + '문항 · 전체 ' + items.length + '문항 해설 보기' }), rv])
       ]));
-    });
-    root.appendChild(el('div', { class: 'card stack' }, [
-      el('h2', {}, ['문항별 해설 ', el('span', { class: 'en', text: 'Answer Review' })]),
-      el('details', { open: wrong > 0 ? true : null }, [el('summary', { text: '오답 ' + wrong + '문항 · 전체 ' + items.length + '문항 해설 보기' }), rv])
-    ]));
+    }
     return root;
   }
 
   function summaryText(r, aud) {
     var k = r.knowledge, m = r.maturity;
-    var who = r.maturityType === 'org' ? '소속 조직의 데이터 완전성 성숙도' : '데이터 완전성 개인 역량';
-    var top = r.priorities.slice(0, 2).map(function (p) { return DOM[p.domain].name; }).join('·');
-    var tail = r.priorities[0].priority < 0.05
+    var bank = BANKS[aud ? aud.bank : r.bank] || {};
+    var acted = r.priorities.filter(function (p) { return p.actions.length; });
+    var top = acted.slice(0, 2).map(function (p) { return DOM[p.domain].name; }).join('·');
+    var first = r.priorities[0] ? r.priorities[0].priority : 0;
+    if (bank.kind === 'course') {
+      var base = '교육 후 평가는 ' + k.score + '점(' + k.gradeName + ')입니다. ';
+      if (!acted.length) return base + '모든 문항을 맞혔습니다. 해설을 읽으며 근거 조항까지 확인해 두면 현장에서 설명할 수 있습니다.';
+      return base + '오답이 나온 ' + top + ' 장을 교안과 해설로 다시 확인하세요.';
+    }
+    var who = r.maturityType === 'org' ? '소속 조직의 데이터 완전성 성숙도' : (r.maturityType === 'glp' ? '우리 시험기관의 데이터 완전성 성숙도' : '데이터 완전성 개인 역량');
+    var tail = first < 0.05
       ? '전 영역이 고르게 최고 수준이므로 지금의 관리 방식을 유지하면서 사례 공유·후배 교육으로 확산하는 데 초점을 두세요.'
-      : (r.priorities[0].priority < 0.3
+      : (first < 0.3
         ? '전반적으로 양호하며, 상대적으로 낮은 ' + top + ' 영역을 다듬으면 다음 단계로 올라갈 수 있습니다.'
-        : '성숙도 격차와 오답을 함께 보면 ' + top + ' 영역부터 보완하는 것이 효과적입니다.');
-    return '지식 진단은 ' + k.score + '점(' + k.gradeName + ')으로 ' + k.gradeDesc + '입니다. ' +
-      who + '는 평균 ' + m.overall.toFixed(2) + '점, ' + m.levelName + ' 단계로 "' + m.levelDesc.replace(/\.$/, '') + '" 상태입니다. ' + tail;
+        : (k ? '성숙도 격차와 오답을 함께 보면 ' : '영역별로 보면 ') + top + ' 영역부터 보완하는 것이 효과적입니다.');
+    var mtxt = who + '는 평균 ' + m.overall.toFixed(2) + '점, L' + m.level + ' ' + levelLabel(m.levelName) + ' 단계로 "' + m.levelDesc.replace(/\.$/, '') + '" 상태입니다. ';
+    if (!k) return mtxt + tail;
+    return '지식 진단은 ' + k.score + '점(' + k.gradeName + ')으로 ' + k.gradeDesc + '입니다. ' + mtxt + tail;
   }
 
-  function footer() {
+  function footer(bankId) {
+    var b = BANKS[bankId] || C.banks[0];
     return el('div', { class: 'foot' }, [
-      el('div', {}, [el('span', { class: 'ref' }, [el('b', { text: 'Ref.' }), C.meta.references.slice(0, 4).join(' · ')])]),
-      el('div', { text: '용어: ' + C.meta.terminology }),
+      el('div', {}, [el('span', { class: 'ref' }, [el('b', { text: 'Ref.' }), (b.references || []).slice(0, 4).join(' · ')])]),
+      el('div', { text: '용어: ' + b.terminology }),
       el('div', { text: 'ⓒ 2026 아이앤씨피(I&CP) · 무단 전재·복제 금지 · 문의 ' + C.meta.contact })
     ]);
   }
 
   window.DI = {
-    C: C, CFG: CFG, el: el, DOM: DOM, AUD: AUD, QS: QS, KEYS: KEYS, LVTAG: LVTAG,
+    C: C, CFG: CFG, el: el, DOM: DOM, AUD: AUD, QS: QS, KEYS: KEYS, LVTAG: LVTAG, BANKS: BANKS,
+    audDomains: audDomains, bankDomains: bankDomains, matLabel: matLabel, levelLabel: levelLabel,
     fmtDate: fmtDate, uid: uid, store: store, levelOf: levelOf, levelClass: levelClass,
     api: api, saveFile: saveFile, canPrint: canPrint,
     radar: radar, hbars: hbars, renderReport: renderReport, summaryText: summaryText, footer: footer
