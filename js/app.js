@@ -11,7 +11,8 @@
     '시험담당자 — 일반독성', '시험담당자 — 임상병리·분석', '시험담당자 — 병리', '시험담당자 — 유전독성·기타 분야',
     '실험동물 관리·사육', '신뢰성보증부서(QAU)', '자료보관책임자(아카이브)', 'IT·컴퓨터화 시스템 관리',
     '시설·장비 관리', '시험계획서·보고서·문서 관리', '시험 의뢰자(스폰서)', '학생·연수생', '기타'];
-  function jobsFor() { return aud().bank === 'gmp' ? JOBS : GLP_JOBS; }
+  function isGlpBank(id) { return id === 'glp' || id === 'kit-b90'; }
+  function jobsFor() { return isGlpBank(aud().bank) ? GLP_JOBS : JOBS; }
   var CAREERS = ['학생', '1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
 
   function params() {
@@ -168,9 +169,9 @@
       el('p', { text: a.name + (isCourse() ? ' — 교육 내용 확인용입니다.' : ' 대상 진단입니다.') + ' 결과 리포트와 교육 효과 분석에 쓰입니다.' }),
       el('div', { class: 'form-grid' }, [
         field('f-name', '이름', true, txt('f-name', 'name', '홍길동', 40)),
-        field('f-org', a.maturity === 'org' ? '소속 회사' : (a.bank !== 'gmp' ? '소속 기관' : '소속(학교·회사)'), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (a.bank !== 'gmp' ? '예: 국가독성과학연구소' : '예: ○○대학교 생명공학과'), 80)),
+        field('f-org', a.maturity === 'org' ? '소속 회사' : (isGlpBank(a.bank) ? '소속 기관' : (a.bank === 'gmp' ? '소속(학교·회사)' : '소속 회사')), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (isGlpBank(a.bank) ? '예: 국가독성과학연구소' : (a.bank === 'gmp' ? '예: ○○대학교 생명공학과' : '예: ㈜○○제약')), 80)),
         field('f-dept', a.maturity === 'personal' ? '학과·부서' : '부서', false, txt('f-dept', 'dept', '', 60)),
-        field('f-job', aud().bank === 'gmp' ? '직무' : '직무(GLP 역할)', false, sel('f-job', 'job', jobsFor())),
+        field('f-job', isGlpBank(aud().bank) ? '직무(GLP 역할)' : '직무', false, sel('f-job', 'job', jobsFor())),
         field('f-career', '경력', false, sel('f-career', 'career', CAREERS)),
         field('f-email', '이메일(선택)', false, txt('f-email', 'email', 'name@example.com', 120))
       ])
