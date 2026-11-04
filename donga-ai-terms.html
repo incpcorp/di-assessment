@@ -1,0 +1,441 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI 용어집과 연습 문제</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+</head><body><style>
+/* 레이아웃: 위 머리말 → 분류 칩·검색 → 분류별 용어 카드 2열 → 연습 문제 → 하단 주석 */
+:root{--navy:#0E3A4F;--teal:#1C828C;--amber:#E19B1E;--amber-d:#B8780A;--ink:#1B2A33;--grey:#55636B;
+--panel:#ECF2F3;--bd:#D4DFE1;--bg:#F6F8F9;--card:#FFFFFF;--ok:#2E7D57;--bad:#B3262E;--hero:#0E3A4F;--hero-fg:#FFFFFF;
+--f-body:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;--f-mono:'Consolas','D2Coding',monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#8CC7D3;--teal:#5BB8C0;--amber:#E9AE43;--amber-d:#F0C26A;--ink:#E3EBEE;
+--grey:#A4B4BA;--panel:#1C2C33;--bd:#2E434C;--bg:#111C21;--card:#17252B;--ok:#63B98C;--bad:#E07379;--hero:#0B2A39;--hero-fg:#F2F7F8;color-scheme:dark}}
+:root[data-theme="dark"]{--navy:#8CC7D3;--teal:#5BB8C0;--amber:#E9AE43;--amber-d:#F0C26A;--ink:#E3EBEE;--grey:#A4B4BA;--panel:#1C2C33;
+--bd:#2E434C;--bg:#111C21;--card:#17252B;--ok:#63B98C;--bad:#E07379;--hero:#0B2A39;--hero-fg:#F2F7F8;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{background:var(--hero);color:var(--hero-fg)}
+header.hero .wrap{padding-block:28px 24px;display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{color:var(--amber);font-weight:700;font-size:13px;letter-spacing:.06em}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.3;margin:6px 0 8px;text-wrap:balance}
+.hero p{margin:0;max-width:62ch;opacity:.9}
+.badge{background:#fff;border-radius:12px;padding:8px 14px;line-height:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.badge img{height:40px;width:auto}
+nav.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd)}
+nav.bar .wrap{padding-block:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#q{flex:1 1 220px;min-width:0;border:1px solid var(--bd);border-radius:8px;padding:7px 11px;font:inherit;background:var(--card);color:var(--ink)}
+a.jump{margin-left:auto;color:var(--teal);font-weight:700;text-decoration:none;font-size:14px}
+.note{font-size:13px;color:var(--grey)}
+section.cat{margin-top:26px}
+section.cat h2{font-size:21px;margin:0 0 2px;color:var(--navy)}
+section.cat .sub{color:var(--grey);font-size:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:12px}
+article.term{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+article.term h3{margin:0;font-size:17.5px;color:var(--ink)}
+article.term h3 small{font-weight:400;color:var(--grey);font-size:13px;margin-left:6px}
+.def{margin:0}
+.row{display:grid;grid-template-columns:78px 1fr;gap:8px;font-size:14px}
+.row b{color:var(--teal);font-size:12.5px;padding-top:2px}
+.row.gmp b{color:var(--amber-d)}
+.where{font-size:12px;color:var(--grey);margin-top:auto}
+main a{color:var(--teal);font-weight:700}
+.empty{padding:20px;text-align:center;color:var(--grey);display:none}
+#quiz{margin-top:40px;padding-top:8px;border-top:2px solid var(--bd)}
+#quiz h2{font-size:24px;color:var(--navy);margin:14px 0 4px}
+ol.qs{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:12px}
+li.qq{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+li.qq .stem{font-weight:700;margin:0 0 8px}
+li.qq .stem span{color:var(--teal);margin-right:6px;font-variant-numeric:tabular-nums}
+li.qq .cat{font-size:12px;color:var(--grey);font-weight:400;margin-left:6px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border:1px solid var(--bd);border-radius:7px;cursor:pointer}
+.opts input{margin-top:5px}
+.opts label.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opts label.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.why{display:none;margin-top:8px;font-size:14px;padding:8px 10px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0}
+.done .why{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 20px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:7px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--bd)}
+#score{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+footer{margin:36px 0 0;padding-block:18px 28px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--grey)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{nav.bar,#quiz,.actions{display:none!important}body{background:#fff}article.term{break-inside:avoid}header.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.who{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0 14px}.who input{font:inherit;padding:7px 9px;border:1px solid currentColor;border-radius:6px;min-width:0;flex:1 1 140px;background:transparent;color:inherit}#sendstat{display:block;width:100%;font-size:14px;margin-top:6px}</style>
+<header class="hero"><div class="wrap">
+<div><div class="eyebrow">AI 적용과 밸리데이션 · 교육 참고 자료</div>
+<h1>AI 용어집과 연습 문제</h1>
+<p>교안에 나오는 AI·개발 용어 51개를 한 줄 정의, 쉬운 비유, GMP에서 보는 점으로 풀었습니다. 아래 연습 문제 20문항으로 스스로 확인할 수 있습니다.</p></div>
+<div class="badge"><img alt="㈜아이앤씨피(I&amp;CP) 로고" src="data:image/png;base64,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"></div>
+</div></header>
+<nav class="bar" aria-label="용어 찾기"><div class="wrap"><button class="chip" type="button" data-f="all" aria-pressed="true">전체 51</button><button class="chip" type="button" data-f="ai" aria-pressed="false">AI 기본 12</button><button class="chip" type="button" data-f="agent" aria-pressed="false">에이전트·하네스 17</button><button class="chip" type="button" data-f="git" aria-pressed="false">버전 관리·개발 도구 12</button><button class="chip" type="button" data-f="qa" aria-pressed="false">밸리데이션·관리 10</button>
+<input id="q" type="search" placeholder="용어 찾기 (예: 푸시, 가드레일, 훅)" aria-label="용어 찾기">
+<a class="jump" href="#quiz">연습 문제 ↓</a></div></nav>
+<main class="wrap">
+<p class="note" style="margin-top:14px">용어 풀이는 I&amp;CP 교육용 설명입니다. 「GMP에서는」 칸은 규제 문서의 필수 요건 목록이 아니라 i&amp;CP 견해·제안이며, 규제 문서 근거가 있는 내용만 문서명(Annex 22 초안, Annex 11 개정 초안 등)을 적었습니다. 「교안」 칸은 그 용어가 나오는 Chapter입니다.</p>
+<section class="cat" data-sec="ai"><h2>AI 기본</h2><div class="sub">AI가 어떻게 답을 만들고, 왜 틀리는가</div><div class="grid"><article class="term" id="t-llm" data-cat="ai" data-hay="대규모 언어 모델 llm, large language model 아주 많은 글을 학습해, 앞의 글 다음에 올 말을 확률로 골라 이어 쓰는 ai 모델. 자동완성을 매우 크게 키운 것. 사실을 찾아보고 답하는 것이 아니라 &#x27;그럴듯한 다음 말&#x27;을 고른다. 그럴듯함과 정확함은 다르다. 수치·근거는 기초 자료와 대조해야 한다.">
+<h3>대규모 언어 모델<small>LLM, Large Language Model</small></h3>
+<p class="def">아주 많은 글을 학습해, 앞의 글 다음에 올 말을 확률로 골라 이어 쓰는 AI 모델.</p>
+<div class="row"><b>쉽게 말하면</b><span>자동완성을 매우 크게 키운 것. 사실을 찾아보고 답하는 것이 아니라 &#x27;그럴듯한 다음 말&#x27;을 고른다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>그럴듯함과 정확함은 다르다. 수치·근거는 기초 자료와 대조해야 한다.</span></div>
+<div class="where">교안: Chapter 1</div></article>
+<article class="term" id="t-genai" data-cat="ai" data-hay="생성형 ai generative ai 글·코드·그림처럼 새 결과물을 만들어 내는 ai. chatgpt·claude·gemini가 대표적이다. 정답을 고르는 ai(분류)가 아니라 초안을 써 주는 ai. eu annex 22 초안(2025.7)은 생성형 ai·llm을 중요 gmp 용도에서 제외하고, 비중요 용도에서는 사람의 책임 아래 원칙을 참고하게 한다.">
+<h3>생성형 AI<small>Generative AI</small></h3>
+<p class="def">글·코드·그림처럼 새 결과물을 만들어 내는 AI. ChatGPT·Claude·Gemini가 대표적이다.</p>
+<div class="row"><b>쉽게 말하면</b><span>정답을 고르는 AI(분류)가 아니라 초안을 써 주는 AI.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>EU Annex 22 초안(2025.7)은 생성형 AI·LLM을 중요 GMP 용도에서 제외하고, 비중요 용도에서는 사람의 책임 아래 원칙을 참고하게 한다.</span></div>
+<div class="where">교안: Chapter 1·3</div></article>
+<article class="term" id="t-prompt" data-cat="ai" data-hay="프롬프트(요청문) prompt ai에게 주는 지시와 자료 전체. 이 과정에서는 &#x27;요청 카드&#x27;라고 부른다. 업무 지시서. 목적·자료·규칙·출력 형식을 빠뜨리면 ai가 빈칸을 짐작으로 채운다. 프롬프트가 바뀌면 결과가 바뀐다 → 구성 항목으로 버전을 관리한다.">
+<h3>프롬프트(요청문)<small>Prompt</small></h3>
+<p class="def">AI에게 주는 지시와 자료 전체. 이 과정에서는 &#x27;요청 카드&#x27;라고 부른다.</p>
+<div class="row"><b>쉽게 말하면</b><span>업무 지시서. 목적·자료·규칙·출력 형식을 빠뜨리면 AI가 빈칸을 짐작으로 채운다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>프롬프트가 바뀌면 결과가 바뀐다 → 구성 항목으로 버전을 관리한다.</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-context" data-cat="ai" data-hay="문맥 / 문맥 창 context / context window 문맥은 ai에게 준 정보(대화·첨부 자료), 문맥 창은 한 번에 처리할 수 있는 양의 한도. 한도를 넘으면 도구에 따라 거부·잘림·요약이 일어난다. 책상 위에 펼칠 수 있는 서류의 양. 자료가 한도 밖으로 밀려나면 근거 없이 답할 수 있다. 긴 작업은 단계를 나누고, 근거 자료가 실제로 읽혔는지 확인한다.">
+<h3>문맥 / 문맥 창<small>Context / Context window</small></h3>
+<p class="def">문맥은 AI에게 준 정보(대화·첨부 자료), 문맥 창은 한 번에 처리할 수 있는 양의 한도. 한도를 넘으면 도구에 따라 거부·잘림·요약이 일어난다.</p>
+<div class="row"><b>쉽게 말하면</b><span>책상 위에 펼칠 수 있는 서류의 양.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>자료가 한도 밖으로 밀려나면 근거 없이 답할 수 있다. 긴 작업은 단계를 나누고, 근거 자료가 실제로 읽혔는지 확인한다.</span></div>
+<div class="where">교안: Chapter 1·2</div></article>
+<article class="term" id="t-token" data-cat="ai" data-hay="토큰 token ai가 글을 처리하는 단위(글자 몇 개 정도). 사용량·요금·문맥 한도를 토큰 수로 센다. ai가 읽는 글자 조각. 긴 문서를 통째로 넣으면 한도를 넘거나 잘릴 수 있다.">
+<h3>토큰<small>Token</small></h3>
+<p class="def">AI가 글을 처리하는 단위(글자 몇 개 정도). 사용량·요금·문맥 한도를 토큰 수로 센다.</p>
+<div class="row"><b>쉽게 말하면</b><span>AI가 읽는 글자 조각.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>긴 문서를 통째로 넣으면 한도를 넘거나 잘릴 수 있다.</span></div>
+<div class="where">교안: Chapter 1</div></article>
+<article class="term" id="t-halluc" data-cat="ai" data-hay="환각 hallucination 자료에 없거나 사실이 아닌 내용을 그럴듯하게 만들어 내는 것. 모르는 문서번호를 &#x27;있을 법한 번호&#x27;로 지어 넣는 것. 환각은 틀린 문장이 아니라 그럴듯한 문장으로 온다. 자료에 없는 것은 [확인 필요]로 표시하게 한다.">
+<h3>환각<small>Hallucination</small></h3>
+<p class="def">자료에 없거나 사실이 아닌 내용을 그럴듯하게 만들어 내는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>모르는 문서번호를 &#x27;있을 법한 번호&#x27;로 지어 넣는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>환각은 틀린 문장이 아니라 그럴듯한 문장으로 온다. 자료에 없는 것은 [확인 필요]로 표시하게 한다.</span></div>
+<div class="where">교안: Chapter 4 · 시연 ③</div></article>
+<article class="term" id="t-nondet" data-cat="ai" data-hay="비결정성 non-determinism 같은 질문을 넣어도 실행할 때마다 다른 답이 나올 수 있는 성질. 우연히 같은 답이 나올 때도 있다. 같은 직원에게 같은 일을 두 번 시키면 표현이 달라질 수 있는 것. 사전 실행 기록을 &#x27;기준 결과&#x27;로 보관하고, 한 번의 결과로 성능을 단정하지 않는다.">
+<h3>비결정성<small>Non-determinism</small></h3>
+<p class="def">같은 질문을 넣어도 실행할 때마다 다른 답이 나올 수 있는 성질. 우연히 같은 답이 나올 때도 있다.</p>
+<div class="row"><b>쉽게 말하면</b><span>같은 직원에게 같은 일을 두 번 시키면 표현이 달라질 수 있는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>사전 실행 기록을 &#x27;기준 결과&#x27;로 보관하고, 한 번의 결과로 성능을 단정하지 않는다.</span></div>
+<div class="where">교안: Chapter 1</div></article>
+<article class="term" id="t-determ" data-cat="ai" data-hay="결정론적 deterministic 같은 입력에는 언제나 같은 출력을 내는 성질. 일반 프로그램 코드가 여기에 해당한다. 계산기. 1+1은 항상 2. ai로 만든 결정론적 코드는 기존 csv·위험 기반 보증 체계로 밸리데이션한다.">
+<h3>결정론적<small>Deterministic</small></h3>
+<p class="def">같은 입력에는 언제나 같은 출력을 내는 성질. 일반 프로그램 코드가 여기에 해당한다.</p>
+<div class="row"><b>쉽게 말하면</b><span>계산기. 1+1은 항상 2.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI로 만든 결정론적 코드는 기존 CSV·위험 기반 보증 체계로 밸리데이션한다.</span></div>
+<div class="where">교안: Chapter 3</div></article>
+<article class="term" id="t-static" data-cat="ai" data-hay="정적 모델 / 운영 중 학습 static model / continuous learning 정적 모델은 배포 후 바뀌지 않는 모델, 운영 중 학습 모델은 사용하면서 스스로 바뀌는 모델. 개정판이 고정된 sop와, 쓰는 사람마다 고쳐 쓰는 메모장의 차이. annex 22 초안은 정적·결정론적 모델을 직접 대상으로 한다. 운영 중 학습 기능은 넣지 않고 업데이트는 변경관리로 한다.">
+<h3>정적 모델 / 운영 중 학습<small>Static model / Continuous learning</small></h3>
+<p class="def">정적 모델은 배포 후 바뀌지 않는 모델, 운영 중 학습 모델은 사용하면서 스스로 바뀌는 모델.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정판이 고정된 SOP와, 쓰는 사람마다 고쳐 쓰는 메모장의 차이.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>Annex 22 초안은 정적·결정론적 모델을 직접 대상으로 한다. 운영 중 학습 기능은 넣지 않고 업데이트는 변경관리로 한다.</span></div>
+<div class="where">교안: Chapter 1(S11) · Chapter 5(주의사항 ④)</div></article>
+<article class="term" id="t-finetune" data-cat="ai" data-hay="미세 조정 fine-tuning 이미 만들어진 모델을 특정 업무 자료로 추가 학습시켜 조정하는 것. 신입 직원에게 우리 회사 양식을 따로 가르치는 것. 학습 데이터와 시험 데이터를 분리해야 성능을 공정하게 확인할 수 있다.">
+<h3>미세 조정<small>Fine-tuning</small></h3>
+<p class="def">이미 만들어진 모델을 특정 업무 자료로 추가 학습시켜 조정하는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>신입 직원에게 우리 회사 양식을 따로 가르치는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>학습 데이터와 시험 데이터를 분리해야 성능을 공정하게 확인할 수 있다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-rag" data-cat="ai" data-hay="검색 증강 생성 rag, retrieval-augmented generation 답하기 전에 지정한 문서 묶음에서 관련 부분을 찾아 그 내용을 근거로 답하게 하는 방식. 오픈북 시험. 책(색인한 문서)이 틀리거나 옛판이면 답도 틀린다. 현행 승인 문서만 색인하고, 색인 범위를 위험평가한다(주의사항 ⑦).">
+<h3>검색 증강 생성<small>RAG, Retrieval-Augmented Generation</small></h3>
+<p class="def">답하기 전에 지정한 문서 묶음에서 관련 부분을 찾아 그 내용을 근거로 답하게 하는 방식.</p>
+<div class="row"><b>쉽게 말하면</b><span>오픈북 시험. 책(색인한 문서)이 틀리거나 옛판이면 답도 틀린다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>현행 승인 문서만 색인하고, 색인 범위를 위험평가한다(주의사항 ⑦).</span></div>
+<div class="where">교안: Chapter 4·5</div></article>
+<article class="term" id="t-evalset" data-cat="ai" data-hay="평가셋 evaluation set / test data 정답이 정해진 시험 문제 묶음. 모델·프롬프트가 기준대로 동작하는지 반복해 확인하는 데 쓴다. ai용 표준 시험지. 승인된 평가셋과 수용 기준으로 성능(누락·오지적 포함)을 주기적으로 확인한다(관리 포인트 ⑥).">
+<h3>평가셋<small>Evaluation set / Test data</small></h3>
+<p class="def">정답이 정해진 시험 문제 묶음. 모델·프롬프트가 기준대로 동작하는지 반복해 확인하는 데 쓴다.</p>
+<div class="row"><b>쉽게 말하면</b><span>AI용 표준 시험지.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>승인된 평가셋과 수용 기준으로 성능(누락·오지적 포함)을 주기적으로 확인한다(관리 포인트 ⑥).</span></div>
+<div class="where">교안: Chapter 3·4</div></article></div></section><section class="cat" data-sec="agent"><h2>에이전트·하네스</h2><div class="sub">AI에게 일을 맡기는 체계</div><div class="grid"><article class="term" id="t-agent" data-cat="agent" data-hay="에이전트(에이전틱 ai) agent / agentic ai 답만 하는 것이 아니라 목표를 받아 스스로 단계를 나누고, 파일을 만들고, 도구를 실행하며 일을 끝까지 하는 ai. &#x27;보고서 써 줘&#x27;에 답장만 하는 직원이 아니라, 자료를 찾고 파일을 만들고 검산까지 하는 직원. 할 수 있는 일이 많은 만큼 접근 권한·입력 범위를 정해야 한다. 자가 보고(&quot;통과&quot;)만으로는 증거가 아니다.">
+<h3>에이전트(에이전틱 AI)<small>Agent / Agentic AI</small></h3>
+<p class="def">답만 하는 것이 아니라 목표를 받아 스스로 단계를 나누고, 파일을 만들고, 도구를 실행하며 일을 끝까지 하는 AI.</p>
+<div class="row"><b>쉽게 말하면</b><span>&#x27;보고서 써 줘&#x27;에 답장만 하는 직원이 아니라, 자료를 찾고 파일을 만들고 검산까지 하는 직원.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>할 수 있는 일이 많은 만큼 접근 권한·입력 범위를 정해야 한다. 자가 보고(&quot;통과&quot;)만으로는 증거가 아니다.</span></div>
+<div class="where">교안: Chapter 2 · 시연 ①</div></article>
+<article class="term" id="t-tool" data-cat="agent" data-hay="도구 사용 / 커넥터 tool use / connector (mcp, model context protocol) ai가 파일 읽기·명령 실행·메일·클라우드 저장소 같은 외부 기능을 직접 쓰는 것. 커넥터는 그 연결 통로(mcp는 연결 방식의 표준 중 하나). 직원에게 사내 시스템 계정을 만들어 주는 것. 연결된 저장소의 자료까지 스스로 찾아 읽을 수 있다. 연결 범위가 곧 접근 권한이다.">
+<h3>도구 사용 / 커넥터<small>Tool use / Connector (MCP, Model Context Protocol)</small></h3>
+<p class="def">AI가 파일 읽기·명령 실행·메일·클라우드 저장소 같은 외부 기능을 직접 쓰는 것. 커넥터는 그 연결 통로(MCP는 연결 방식의 표준 중 하나).</p>
+<div class="row"><b>쉽게 말하면</b><span>직원에게 사내 시스템 계정을 만들어 주는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>연결된 저장소의 자료까지 스스로 찾아 읽을 수 있다. 연결 범위가 곧 접근 권한이다.</span></div>
+<div class="where">교안: Chapter 4 · 관리 포인트 ⑧</div></article>
+<article class="term" id="t-harness" data-cat="agent" data-hay="하네스 harness ai 모델이 일하는 작업 체계 전체 — 작업 규칙, 스킬(업무 절차), 훅(자동 점검), 권한, 검토 역할, 실행 기록을 묶은 것. 말(모델)에 씌우는 마구(馬具). 힘은 말이 내지만 방향과 한계는 마구가 정한다. 하네스도 관리 대상 시스템이다. 규칙·스킬·훅의 버전과 변경 이력을 남긴다.">
+<h3>하네스<small>Harness</small></h3>
+<p class="def">AI 모델이 일하는 작업 체계 전체 — 작업 규칙, 스킬(업무 절차), 훅(자동 점검), 권한, 검토 역할, 실행 기록을 묶은 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>말(모델)에 씌우는 마구(馬具). 힘은 말이 내지만 방향과 한계는 마구가 정한다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>하네스도 관리 대상 시스템이다. 규칙·스킬·훅의 버전과 변경 이력을 남긴다.</span></div>
+<div class="where">교안: Chapter 2·4</div></article>
+<article class="term" id="t-harnesseng" data-cat="agent" data-hay="하네스 엔지니어링 harness engineering 모델은 그대로 두고, 그 주변 체계(규칙·자동 점검·검토 분리·기록)를 설계해 결과의 편차와 누락을 줄이는 일. 직원을 바꾸지 않고 업무 매뉴얼·점검표·결재선을 갖추는 것. 이 과정의 &#x27;네 가지 체계&#x27; 중 ④단계. i&amp;cp 교육용 분류다.">
+<h3>하네스 엔지니어링<small>Harness engineering</small></h3>
+<p class="def">모델은 그대로 두고, 그 주변 체계(규칙·자동 점검·검토 분리·기록)를 설계해 결과의 편차와 누락을 줄이는 일.</p>
+<div class="row"><b>쉽게 말하면</b><span>직원을 바꾸지 않고 업무 매뉴얼·점검표·결재선을 갖추는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>이 과정의 &#x27;네 가지 체계&#x27; 중 ④단계. I&amp;CP 교육용 분류다.</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-rules" data-cat="agent" data-hay="작업 규칙(규칙 파일) rules file / system instructions ai가 작업을 시작할 때마다 읽는 문서. 용어·문체·금지 행위·보고 형식을 적는다. 모든 작업 전에 읽는 업무 수칙. 규칙이 바뀌면 결과물이 바뀐다 → 변경관리 대상.">
+<h3>작업 규칙(규칙 파일)<small>Rules file / System instructions</small></h3>
+<p class="def">AI가 작업을 시작할 때마다 읽는 문서. 용어·문체·금지 행위·보고 형식을 적는다.</p>
+<div class="row"><b>쉽게 말하면</b><span>모든 작업 전에 읽는 업무 수칙.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>규칙이 바뀌면 결과물이 바뀐다 → 변경관리 대상.</span></div>
+<div class="where">교안: Chapter 2 · 체크리스트 C-1</div></article>
+<article class="term" id="t-skill" data-cat="agent" data-hay="스킬 skill 반복 업무의 절차·양식·스크립트를 묶어 ai가 필요할 때 꺼내 쓰게 한 것. ai용 표준작업지침서(sop)와 양식 묶음. 절차가 고정되면 사람마다·실행마다 생기는 편차가 줄어든다.">
+<h3>스킬<small>Skill</small></h3>
+<p class="def">반복 업무의 절차·양식·스크립트를 묶어 AI가 필요할 때 꺼내 쓰게 한 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>AI용 표준작업지침서(SOP)와 양식 묶음.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>절차가 고정되면 사람마다·실행마다 생기는 편차가 줄어든다.</span></div>
+<div class="where">교안: Chapter 2 · 체크리스트 C-2</div></article>
+<article class="term" id="t-hook" data-cat="agent" data-hay="훅 hook 정해진 시점(명령 실행 전, 파일 저장 후 등)에 자동으로 실행되는 점검 프로그램. 경고하거나 막는다. 문서를 저장하는 순간 자동으로 도는 맞춤법 검사기, 위험한 명령을 막는 안전 스위치. 중요한 자동 통제는 실제로 작동하는지 시험하고, 예외·우회 시도를 기록한다(c-9).">
+<h3>훅<small>Hook</small></h3>
+<p class="def">정해진 시점(명령 실행 전, 파일 저장 후 등)에 자동으로 실행되는 점검 프로그램. 경고하거나 막는다.</p>
+<div class="row"><b>쉽게 말하면</b><span>문서를 저장하는 순간 자동으로 도는 맞춤법 검사기, 위험한 명령을 막는 안전 스위치.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>중요한 자동 통제는 실제로 작동하는지 시험하고, 예외·우회 시도를 기록한다(C-9).</span></div>
+<div class="where">교안: Chapter 2·4 · 시연 ③</div></article>
+<article class="term" id="t-guardrail" data-cat="agent" data-hay="가드레일 guardrail ai의 입력과 출력에 거는 안전장치. 범위 밖 요청·개인정보·금지 결론을 막거나 표시한다. 도로의 가드레일. 차가 길 밖으로 나가지 않게 막는다. 입력 가드레일(범위 밖 요청 차단)과 출력 가드레일(금지 결론 탐지, 근거 없으면 [확인 필요])을 설계하고 시험한다(주의사항 ⑥).">
+<h3>가드레일<small>Guardrail</small></h3>
+<p class="def">AI의 입력과 출력에 거는 안전장치. 범위 밖 요청·개인정보·금지 결론을 막거나 표시한다.</p>
+<div class="row"><b>쉽게 말하면</b><span>도로의 가드레일. 차가 길 밖으로 나가지 않게 막는다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>입력 가드레일(범위 밖 요청 차단)과 출력 가드레일(금지 결론 탐지, 근거 없으면 [확인 필요])을 설계하고 시험한다(주의사항 ⑥).</span></div>
+<div class="where">교안: Chapter 4·5</div></article>
+<article class="term" id="t-undecided" data-cat="agent" data-hay="미결정 경로 abstain / escalate to human ai가 판단하기 어려운 경우 결론을 내지 않고 사람에게 넘기는 출력 경로. &quot;제 권한 밖입니다. 담당자 확인 필요&quot;라고 말하는 직원. 억지로 답하게 만들면 환각이 늘어난다. 미결정·이상은 사람 검토·일탈 처리로 연결한다(d-9).">
+<h3>미결정 경로<small>Abstain / Escalate to human</small></h3>
+<p class="def">AI가 판단하기 어려운 경우 결론을 내지 않고 사람에게 넘기는 출력 경로.</p>
+<div class="row"><b>쉽게 말하면</b><span>&quot;제 권한 밖입니다. 담당자 확인 필요&quot;라고 말하는 직원.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>억지로 답하게 만들면 환각이 늘어난다. 미결정·이상은 사람 검토·일탈 처리로 연결한다(D-9).</span></div>
+<div class="where">교안: Chapter 4·5</div></article>
+<article class="term" id="t-subagent" data-cat="agent" data-hay="서브에이전트 sub-agent 큰 작업 안에서 특정 역할(용어 검토, 교차 검토 등)만 맡도록 따로 띄운 에이전트. 팀장 아래 역할이 정해진 팀원. 작성과 검토를 다른 역할이 맡게 해 &#x27;자기 글 자기 검토&#x27;를 피한다(c-4).">
+<h3>서브에이전트<small>Sub-agent</small></h3>
+<p class="def">큰 작업 안에서 특정 역할(용어 검토, 교차 검토 등)만 맡도록 따로 띄운 에이전트.</p>
+<div class="row"><b>쉽게 말하면</b><span>팀장 아래 역할이 정해진 팀원.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>작성과 검토를 다른 역할이 맡게 해 &#x27;자기 글 자기 검토&#x27;를 피한다(C-4).</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-crossreview" data-cat="agent" data-hay="교차 검토(다중 모델) multi-model cross review 같은 결과물을 서로 다른 회사의 ai 여러 개에 같은 지시로 따로 검토시키고 결과를 한 표로 모으는 것. 같은 원고를 세 명의 교정자에게 따로 맡기는 것. 사람이 놓친 것을 보완하는 수단이다. 모델끼리 의견이 같다고 맞다는 증거는 아니다. 판정은 사람이 기초 자료·시험 기록으로 한다.">
+<h3>교차 검토(다중 모델)<small>Multi-model cross review</small></h3>
+<p class="def">같은 결과물을 서로 다른 회사의 AI 여러 개에 같은 지시로 따로 검토시키고 결과를 한 표로 모으는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>같은 원고를 세 명의 교정자에게 따로 맡기는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>사람이 놓친 것을 보완하는 수단이다. 모델끼리 의견이 같다고 맞다는 증거는 아니다. 판정은 사람이 기초 자료·시험 기록으로 한다.</span></div>
+<div class="where">교안: Chapter 3 · 시연 ②</div></article>
+<article class="term" id="t-selfcheck" data-cat="agent" data-hay="자가 점검(자가 보고) self-check / self-report ai가 자기가 만든 결과물을 스스로 시험하거나 점검하고 &quot;통과&quot;라고 보고하는 것. 숙제를 낸 학생이 자기 숙제를 채점한 것. 자연어 자가 보고는 참고 정보다. 대상 빌드·시험 스크립트·기대값·실제값이 식별되는 기록만 사람이 검토해 채택할 수 있다.">
+<h3>자가 점검(자가 보고)<small>Self-check / Self-report</small></h3>
+<p class="def">AI가 자기가 만든 결과물을 스스로 시험하거나 점검하고 &quot;통과&quot;라고 보고하는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>숙제를 낸 학생이 자기 숙제를 채점한 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>자연어 자가 보고는 참고 정보다. 대상 빌드·시험 스크립트·기대값·실제값이 식별되는 기록만 사람이 검토해 채택할 수 있다.</span></div>
+<div class="where">교안: Chapter 2 · 시연 ①</div></article>
+<article class="term" id="t-hitl" data-cat="agent" data-hay="사람의 검토 human-in-the-loop / human review ai 결과를 사람이 확인·판정·승인하는 단계를 업무 흐름에 넣는 것. 결재선에 사람 서명 칸을 두는 것. &#x27;봤음&#x27; 서명이 아니라 점검 질문별 판정 입력으로 설계해야 실효성이 있다(주의사항 ⑧).">
+<h3>사람의 검토<small>Human-in-the-loop / Human review</small></h3>
+<p class="def">AI 결과를 사람이 확인·판정·승인하는 단계를 업무 흐름에 넣는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>결재선에 사람 서명 칸을 두는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>&#x27;봤음&#x27; 서명이 아니라 점검 질문별 판정 입력으로 설계해야 실효성이 있다(주의사항 ⑧).</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-autobias" data-cat="agent" data-hay="자동화 편향 / 검토 피로 automation bias / review fatigue 자동화 편향은 기계 결과를 지나치게 믿는 경향, 검토 피로는 반복 검토로 주의가 떨어지는 현상. &quot;ai가 했으니 맞겠지&quot;, 백 번째 서류는 대충 보게 되는 것. 사람 검토가 형식만 남지 않게 검토량·순환·점검 질문을 설계한다.">
+<h3>자동화 편향 / 검토 피로<small>Automation bias / Review fatigue</small></h3>
+<p class="def">자동화 편향은 기계 결과를 지나치게 믿는 경향, 검토 피로는 반복 검토로 주의가 떨어지는 현상.</p>
+<div class="row"><b>쉽게 말하면</b><span>&quot;AI가 했으니 맞겠지&quot;, 백 번째 서류는 대충 보게 되는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>사람 검토가 형식만 남지 않게 검토량·순환·점검 질문을 설계한다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-vibe" data-cat="agent" data-hay="바이브 코딩 vibe coding 코드를 직접 쓰지 않고 자연어로 ai에게 프로그램을 만들게 하는 방식. 말로 설명해 집을 짓게 하는 것. 설계도(urs)가 없으면 원하는 집이 아니다. 만든 사람이 ai여도 시험 대상 빌드를 고정하고 위험 기반으로 시험한다.">
+<h3>바이브 코딩<small>Vibe coding</small></h3>
+<p class="def">코드를 직접 쓰지 않고 자연어로 AI에게 프로그램을 만들게 하는 방식.</p>
+<div class="row"><b>쉽게 말하면</b><span>말로 설명해 집을 짓게 하는 것. 설계도(URS)가 없으면 원하는 집이 아니다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>만든 사람이 AI여도 시험 대상 빌드를 고정하고 위험 기반으로 시험한다.</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-sandbox" data-cat="agent" data-hay="권한 모드·읽기 전용 permission mode / read-only sandbox ai가 할 수 있는 행동의 범위를 정하는 설정. 읽기 전용은 파일 쓰기를 막는 것이며, 어떤 명령을 실행할 수 있는지는 도구의 정책에 따라 따로 정해진다. 검토자에게는 열람 권한만 주는 것. 검토 역할은 읽기 전용으로 실행하고, 실행 전후 파일 해시로 원본이 바뀌지 않았음을 확인한다(b-7).">
+<h3>권한 모드·읽기 전용<small>Permission mode / Read-only sandbox</small></h3>
+<p class="def">AI가 할 수 있는 행동의 범위를 정하는 설정. 읽기 전용은 파일 쓰기를 막는 것이며, 어떤 명령을 실행할 수 있는지는 도구의 정책에 따라 따로 정해진다.</p>
+<div class="row"><b>쉽게 말하면</b><span>검토자에게는 열람 권한만 주는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>검토 역할은 읽기 전용으로 실행하고, 실행 전후 파일 해시로 원본이 바뀌지 않았음을 확인한다(B-7).</span></div>
+<div class="where">교안: Chapter 3·4</div></article>
+<article class="term" id="t-exitcode" data-cat="agent" data-hay="종료 코드·실행 기록 exit code / log 프로그램이 끝날 때 남기는 숫자(0 = 성공, 그 밖 = 실패 종류)와 실행 중 남긴 기록. 작업 완료 보고서의 &#x27;정상 종료 / 오류 종료&#x27; 칸. 검토가 &#x27;했다&#x27;가 아니라 &#x27;기록으로 남았다&#x27;가 되게 한다(c-5).">
+<h3>종료 코드·실행 기록<small>Exit code / Log</small></h3>
+<p class="def">프로그램이 끝날 때 남기는 숫자(0 = 성공, 그 밖 = 실패 종류)와 실행 중 남긴 기록.</p>
+<div class="row"><b>쉽게 말하면</b><span>작업 완료 보고서의 &#x27;정상 종료 / 오류 종료&#x27; 칸.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>검토가 &#x27;했다&#x27;가 아니라 &#x27;기록으로 남았다&#x27;가 되게 한다(C-5).</span></div>
+<div class="where">교안: Chapter 4 · 시연 ③</div></article></div></section><section class="cat" data-sec="git"><h2>버전 관리·개발 도구</h2><div class="sub">무엇이 언제 바뀌었는지 남기는 도구</div><div class="grid"><article class="term" id="t-git" data-cat="git" data-hay="깃 git 파일의 변경 이력을 기록·관리하는 버전 관리 도구. 커밋한 변경 내용과 함께 작성자·시각·메시지(사람이 쓰는 변경 설명)가 남는다. 문서의 개정이력표를 자동으로 써 주는 도구. 예전 판으로 되돌릴 수도 있다. 하네스의 규칙·스킬·검토 지시문을 git으로 관리하면 변경 이력이 남아 변경관리의 재료가 된다(관리 포인트 ②·③). 다만 작성자·시각은 설정값이고 사유는 사람이 쓰므로, 신원 확인·이력 보호·승인은 별도 통제가 필요하다(i&amp;cp 견해).">
+<h3>깃<small>Git</small></h3>
+<p class="def">파일의 변경 이력을 기록·관리하는 버전 관리 도구. 커밋한 변경 내용과 함께 작성자·시각·메시지(사람이 쓰는 변경 설명)가 남는다.</p>
+<div class="row"><b>쉽게 말하면</b><span>문서의 개정이력표를 자동으로 써 주는 도구. 예전 판으로 되돌릴 수도 있다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>하네스의 규칙·스킬·검토 지시문을 git으로 관리하면 변경 이력이 남아 변경관리의 재료가 된다(관리 포인트 ②·③). 다만 작성자·시각은 설정값이고 사유는 사람이 쓰므로, 신원 확인·이력 보호·승인은 별도 통제가 필요하다(i&amp;CP 견해).</span></div>
+<div class="where">교안: Chapter 4 · 시연 ③</div></article>
+<article class="term" id="t-repo" data-cat="git" data-hay="저장소 repository (repo) git이 관리하는 폴더 하나와 그 전체 변경 이력. 개정 이력까지 함께 보관하는 문서 보관함. 무엇이 저장소에 들어가고 무엇이 빠지는지(자격 증명·고객 자료 제외)를 정한다(c-7).">
+<h3>저장소<small>Repository (repo)</small></h3>
+<p class="def">git이 관리하는 폴더 하나와 그 전체 변경 이력.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정 이력까지 함께 보관하는 문서 보관함.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>무엇이 저장소에 들어가고 무엇이 빠지는지(자격 증명·고객 자료 제외)를 정한다(C-7).</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-commit" data-cat="git" data-hay="커밋 commit 바뀐 파일을 하나의 &#x27;판&#x27;으로 확정해 이력에 남기는 것. 변경 설명(메시지)을 함께 적는다. 개정이력표에 한 줄을 쓰고 개정판을 확정하는 것. 커밋 메시지에 변경 사유를 쓰면 변경관리 기록과 연결하기 쉽다.">
+<h3>커밋<small>Commit</small></h3>
+<p class="def">바뀐 파일을 하나의 &#x27;판&#x27;으로 확정해 이력에 남기는 것. 변경 설명(메시지)을 함께 적는다.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정이력표에 한 줄을 쓰고 개정판을 확정하는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>커밋 메시지에 변경 사유를 쓰면 변경관리 기록과 연결하기 쉽다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-push" data-cat="git" data-hay="푸시 push 내 pc에서 확정한 커밋을 공유 서버(github 등)의 저장소로 올리는 것. 내 자리에서 확정한 개정판을 문서 관리 시스템에 등록하는 것. 등록해야 다른 사람이 본다. 푸시하지 않은 변경은 공유 원격 저장소에 아직 반영되지 않은 상태다.">
+<h3>푸시<small>Push</small></h3>
+<p class="def">내 PC에서 확정한 커밋을 공유 서버(GitHub 등)의 저장소로 올리는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>내 자리에서 확정한 개정판을 문서 관리 시스템에 등록하는 것. 등록해야 다른 사람이 본다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>푸시하지 않은 변경은 공유 원격 저장소에 아직 반영되지 않은 상태다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-pull" data-cat="git" data-hay="풀 / 클론 pull / clone 풀은 원격 저장소의 변경을 가져와 내 작업 갈래(브랜치)에 합치는 것(충돌이 날 수 있다), 클론은 저장소 전체를 처음 통째로 복사해 오는 것. 풀 = 최신판을 받아 내 사본에 반영, 클론 = 문서함 전체 복사. 작업 전 최신판을 받아야 옛판 위에서 작업하는 일을 막는다.">
+<h3>풀 / 클론<small>Pull / Clone</small></h3>
+<p class="def">풀은 원격 저장소의 변경을 가져와 내 작업 갈래(브랜치)에 합치는 것(충돌이 날 수 있다), 클론은 저장소 전체를 처음 통째로 복사해 오는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>풀 = 최신판을 받아 내 사본에 반영, 클론 = 문서함 전체 복사.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>작업 전 최신판을 받아야 옛판 위에서 작업하는 일을 막는다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-branch" data-cat="git" data-hay="브랜치 / 머지 branch / merge 브랜치는 본판과 떨어져 작업하는 갈래, 머지는 한 갈래의 변경을 다른 갈래에 합치는 것. 개정 초안을 별도 사본으로 만들어 검토한 뒤 본판에 반영하는 것. git 자체는 검토 완료를 확인하지 않는다. 「검토·승인 후에만 본판에 머지」 같은 규칙을 운영 절차로 정해야 운영본이 보호된다(i&amp;cp 제안).">
+<h3>브랜치 / 머지<small>Branch / Merge</small></h3>
+<p class="def">브랜치는 본판과 떨어져 작업하는 갈래, 머지는 한 갈래의 변경을 다른 갈래에 합치는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정 초안을 별도 사본으로 만들어 검토한 뒤 본판에 반영하는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>git 자체는 검토 완료를 확인하지 않는다. 「검토·승인 후에만 본판에 머지」 같은 규칙을 운영 절차로 정해야 운영본이 보호된다(i&amp;CP 제안).</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-diff" data-cat="git" data-hay="변경 비교 diff 두 판 사이에서 바뀐 줄만 골라 보여 주는 것. 개정 전·후 대비표. 프롬프트·규칙 변경의 영향평가를 할 때 무엇이 바뀌었는지 정확히 보여 준다.">
+<h3>변경 비교<small>Diff</small></h3>
+<p class="def">두 판 사이에서 바뀐 줄만 골라 보여 주는 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정 전·후 대비표.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>프롬프트·규칙 변경의 영향평가를 할 때 무엇이 바뀌었는지 정확히 보여 준다.</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-github" data-cat="git" data-hay="깃허브 github git 저장소를 인터넷에 두고 여러 사람이 함께 쓰게 해 주는 서비스. 공개·비공개를 고를 수 있다. 온라인 문서 관리 시스템. 외부 서비스이므로 공급업체 평가와 접근 권한 관리 대상이다(관리 포인트 ⑦·⑧).">
+<h3>깃허브<small>GitHub</small></h3>
+<p class="def">git 저장소를 인터넷에 두고 여러 사람이 함께 쓰게 해 주는 서비스. 공개·비공개를 고를 수 있다.</p>
+<div class="row"><b>쉽게 말하면</b><span>온라인 문서 관리 시스템.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>외부 서비스이므로 공급업체 평가와 접근 권한 관리 대상이다(관리 포인트 ⑦·⑧).</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-hash" data-cat="git" data-hay="해시(파일 해시) hash (sha-256, 해시 계산 방식의 한 종류) 파일 내용으로 계산한 지문 같은 값. 한 글자만 바뀌어도 값이 완전히 달라진다. 문서의 지문. 검토 전후 해시가 같으면 두 시점의 파일 내용이 같다는 확인이 된다(b-7). 검토 중 변경 자체를 막는 것은 읽기 전용 실행 같은 통제다.">
+<h3>해시(파일 해시)<small>Hash (SHA-256, 해시 계산 방식의 한 종류)</small></h3>
+<p class="def">파일 내용으로 계산한 지문 같은 값. 한 글자만 바뀌어도 값이 완전히 달라진다.</p>
+<div class="row"><b>쉽게 말하면</b><span>문서의 지문.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>검토 전후 해시가 같으면 두 시점의 파일 내용이 같다는 확인이 된다(B-7). 검토 중 변경 자체를 막는 것은 읽기 전용 실행 같은 통제다.</span></div>
+<div class="where">교안: Chapter 3(시연 ②) · Chapter 4(시연 ③)</div></article>
+<article class="term" id="t-cli" data-cat="git" data-hay="명령줄 도구 cli, command-line interface 마우스 대신 글자 명령으로 프로그램을 실행하는 방식. claude code·codex cli 등이 이 방식이다. 버튼 대신 지시문으로 움직이는 프로그램. 명령과 결과가 글자로 남아 실행 기록을 보존하기 쉽다.">
+<h3>명령줄 도구<small>CLI, Command-Line Interface</small></h3>
+<p class="def">마우스 대신 글자 명령으로 프로그램을 실행하는 방식. Claude Code·Codex CLI 등이 이 방식이다.</p>
+<div class="row"><b>쉽게 말하면</b><span>버튼 대신 지시문으로 움직이는 프로그램.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>명령과 결과가 글자로 남아 실행 기록을 보존하기 쉽다.</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-headless" data-cat="git" data-hay="헤드리스 브라우저 headless browser 화면을 띄우지 않고 프로그램이 자동으로 조작하는 웹 브라우저. 자동 시험에 쓴다. 사람 대신 클릭하고 입력하는 로봇 브라우저. 자동 시험은 빠르지만 육안 확인을 대신하지 못하는 항목이 있다.">
+<h3>헤드리스 브라우저<small>Headless browser</small></h3>
+<p class="def">화면을 띄우지 않고 프로그램이 자동으로 조작하는 웹 브라우저. 자동 시험에 쓴다.</p>
+<div class="row"><b>쉽게 말하면</b><span>사람 대신 클릭하고 입력하는 로봇 브라우저.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>자동 시험은 빠르지만 육안 확인을 대신하지 못하는 항목이 있다.</span></div>
+<div class="where">교안: Chapter 2</div></article>
+<article class="term" id="t-apikey" data-cat="git" data-hay="api / api 키 api, application programming interface / api key api는 프로그램끼리 기능을 주고받는 창구, api 키는 그 창구를 쓰는 비밀번호 같은 자격 증명. api = 업무 협조 창구, api 키 = 출입증. api 키는 자격 증명이다. 규칙 파일·저장소·ai 대화에 넣지 않고 따로 보관한다(c-7).">
+<h3>API / API 키<small>API, Application Programming Interface / API key</small></h3>
+<p class="def">API는 프로그램끼리 기능을 주고받는 창구, API 키는 그 창구를 쓰는 비밀번호 같은 자격 증명.</p>
+<div class="row"><b>쉽게 말하면</b><span>API = 업무 협조 창구, API 키 = 출입증.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>API 키는 자격 증명이다. 규칙 파일·저장소·AI 대화에 넣지 않고 따로 보관한다(C-7).</span></div>
+<div class="where">교안: Chapter 4</div></article></div></section><section class="cat" data-sec="qa"><h2>밸리데이션·관리</h2><div class="sub">AI 결과물을 GMP 안에서 쓰기 위한 말</div><div class="grid"><article class="term" id="t-urs" data-cat="qa" data-hay="사용자 요구사항 명세 urs, user requirements specification 시스템이 무엇을 해야 하는지를 시험할 수 있는 문장으로 적은 문서. 집을 짓기 전의 설계 요구서. ai 활용에서도 urs가 먼저다. urs를 준 결과와 안 준 결과는 크게 다르다.">
+<h3>사용자 요구사항 명세<small>URS, User Requirements Specification</small></h3>
+<p class="def">시스템이 무엇을 해야 하는지를 시험할 수 있는 문장으로 적은 문서.</p>
+<div class="row"><b>쉽게 말하면</b><span>집을 짓기 전의 설계 요구서.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI 활용에서도 URS가 먼저다. URS를 준 결과와 안 준 결과는 크게 다르다.</span></div>
+<div class="where">교안: Chapter 2·3</div></article>
+<article class="term" id="t-rtm" data-cat="qa" data-hay="추적 매트릭스 rtm, requirements traceability matrix 요구사항 id마다 어느 위험평가 항목과 어느 시험 항목이 연결되는지 보여 주는 표. 요구 → 위험 → 시험의 연결 지도. rtm에 없는 요구 id나, 시험이 없는 요구는 빈틈이다.">
+<h3>추적 매트릭스<small>RTM, Requirements Traceability Matrix</small></h3>
+<p class="def">요구사항 ID마다 어느 위험평가 항목과 어느 시험 항목이 연결되는지 보여 주는 표.</p>
+<div class="row"><b>쉽게 말하면</b><span>요구 → 위험 → 시험의 연결 지도.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>RTM에 없는 요구 ID나, 시험이 없는 요구는 빈틈이다.</span></div>
+<div class="where">교안: Chapter 3</div></article>
+<article class="term" id="t-boundary" data-cat="qa" data-hay="경계값 시험 boundary value test 기준이 바뀌는 바로 그 값(정확히 24시간 등)과 그 바로 옆 값을 넣어 보는 시험. &quot;24시간 이내&quot;라면 23:59, 24:00, 24:01을 모두 넣어 본다. 가장 흔한 결함이 경계에서 난다.">
+<h3>경계값 시험<small>Boundary value test</small></h3>
+<p class="def">기준이 바뀌는 바로 그 값(정확히 24시간 등)과 그 바로 옆 값을 넣어 보는 시험.</p>
+<div class="row"><b>쉽게 말하면</b><span>&quot;24시간 이내&quot;라면 23:59, 24:00, 24:01을 모두 넣어 본다.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>가장 흔한 결함이 경계에서 난다.</span></div>
+<div class="where">교안: Chapter 3 · 시연 ②</div></article>
+<article class="term" id="t-regression" data-cat="qa" data-hay="회귀 시험 regression test 결함을 고친 뒤, 고친 부분과 영향을 받을 수 있는 기존 기능이 여전히 맞는지 다시 하는 시험. 한 곳을 수리한 뒤 주변 배관도 새지 않는지 확인하는 것. 모델·프롬프트 변경도 영향평가 후 회귀 시험을 한다(관리 포인트 ③).">
+<h3>회귀 시험<small>Regression test</small></h3>
+<p class="def">결함을 고친 뒤, 고친 부분과 영향을 받을 수 있는 기존 기능이 여전히 맞는지 다시 하는 시험.</p>
+<div class="row"><b>쉽게 말하면</b><span>한 곳을 수리한 뒤 주변 배관도 새지 않는지 확인하는 것.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>모델·프롬프트 변경도 영향평가 후 회귀 시험을 한다(관리 포인트 ③).</span></div>
+<div class="where">교안: Chapter 3·4</div></article>
+<article class="term" id="t-testdev" data-cat="qa" data-hay="시험 일탈 test deviation (td) 시험에서 기대 결과와 실제 결과가 달라 불합격(fail)한 것을 번호를 붙여 기록한 것. 시험 중 발견한 결함의 접수 번호. ai가 &quot;합격&quot;이라고 써도 재시험·판정은 사람이 한다.">
+<h3>시험 일탈<small>Test deviation (TD)</small></h3>
+<p class="def">시험에서 기대 결과와 실제 결과가 달라 불합격(Fail)한 것을 번호를 붙여 기록한 것.</p>
+<div class="row"><b>쉽게 말하면</b><span>시험 중 발견한 결함의 접수 번호.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI가 &quot;합격&quot;이라고 써도 재시험·판정은 사람이 한다.</span></div>
+<div class="where">교안: Chapter 3 · 시연 ②</div></article>
+<article class="term" id="t-csv" data-cat="qa" data-hay="컴퓨터화시스템 밸리데이션 / 컴퓨터 소프트웨어 보증 csv, computerized system validation / csa, computer software assurance csv는 컴퓨터화 시스템이 의도된 용도에 맞게 일관되게 동작함을 문서로 입증하는 활동, csa는 fda가 의료기기 생산·품질시스템 소프트웨어를 대상으로 제시한 위험 기반·비판적 사고 중심의 보증 접근(이 교육에서는 그 원칙을 참고한다). csv = 입증 체계, csa = 위험이 큰 곳에 힘을 모으는 방법. ai로 만든 결정론적 코드도 이 체계로 밸리데이션한다.">
+<h3>컴퓨터화시스템 밸리데이션 / 컴퓨터 소프트웨어 보증<small>CSV, Computerized System Validation / CSA, Computer Software Assurance</small></h3>
+<p class="def">CSV는 컴퓨터화 시스템이 의도된 용도에 맞게 일관되게 동작함을 문서로 입증하는 활동, CSA는 FDA가 의료기기 생산·품질시스템 소프트웨어를 대상으로 제시한 위험 기반·비판적 사고 중심의 보증 접근(이 교육에서는 그 원칙을 참고한다).</p>
+<div class="row"><b>쉽게 말하면</b><span>CSV = 입증 체계, CSA = 위험이 큰 곳에 힘을 모으는 방법.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI로 만든 결정론적 코드도 이 체계로 밸리데이션한다.</span></div>
+<div class="where">교안: Chapter 3</div></article>
+<article class="term" id="t-annex22" data-cat="qa" data-hay="annex 22 초안 / annex 11 개정 초안 eu gmp annex 22 (draft) / annex 11 (draft) annex 22는 gmp에서 쓰는 ai 모델 요건을 다룬 eu 초안(2025.7), annex 11은 컴퓨터화 시스템 부속서로 개정 초안이 나와 있다. ai 모델용 gmp 부속서(초안)와 컴퓨터화 시스템 부속서(개정 중). annex 22 초안과 annex 11 개정 초안은 아직 확정되지 않았다(최종본 공표 여부를 확인해 쓴다). 현행 annex 11은 그대로 적용된다.">
+<h3>Annex 22 초안 / Annex 11 개정 초안<small>EU GMP Annex 22 (draft) / Annex 11 (draft)</small></h3>
+<p class="def">Annex 22는 GMP에서 쓰는 AI 모델 요건을 다룬 EU 초안(2025.7), Annex 11은 컴퓨터화 시스템 부속서로 개정 초안이 나와 있다.</p>
+<div class="row"><b>쉽게 말하면</b><span>AI 모델용 GMP 부속서(초안)와 컴퓨터화 시스템 부속서(개정 중).</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>Annex 22 초안과 Annex 11 개정 초안은 아직 확정되지 않았다(최종본 공표 여부를 확인해 쓴다). 현행 Annex 11은 그대로 적용된다.</span></div>
+<div class="where">교안: Chapter 1·3</div></article>
+<article class="term" id="t-intended" data-cat="qa" data-hay="의도된 용도 / 중요·비중요 intended use / critical vs non-critical ai를 어떤 업무에, 누가, 어떤 입력으로 쓰는지 한 문장으로 정한 것. 중요 용도는 환자 안전·제품 품질·데이터 완전성에 직접 영향을 주는 용도. &quot;이 도구는 무엇을 위한 것인가&quot;의 공식 답. 용도가 정해져야 위험 등급·밸리데이션 범위·관리 수준이 정해진다(주의사항 ①).">
+<h3>의도된 용도 / 중요·비중요<small>Intended use / Critical vs non-critical</small></h3>
+<p class="def">AI를 어떤 업무에, 누가, 어떤 입력으로 쓰는지 한 문장으로 정한 것. 중요 용도는 환자 안전·제품 품질·데이터 완전성에 직접 영향을 주는 용도.</p>
+<div class="row"><b>쉽게 말하면</b><span>&quot;이 도구는 무엇을 위한 것인가&quot;의 공식 답.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>용도가 정해져야 위험 등급·밸리데이션 범위·관리 수준이 정해진다(주의사항 ①).</span></div>
+<div class="where">교안: Chapter 1·5</div></article>
+<article class="term" id="t-changectl" data-cat="qa" data-hay="변경관리 change control 시스템의 변경을 계획·영향평가·승인·시험·기록하는 절차. 개정 전에 결재받고, 개정 후 확인하는 절차. ai는 모델 버전·프롬프트·rag 색인 범위·가드레일 규칙·임계값이 구성 항목이다(i&amp;cp 제안).">
+<h3>변경관리<small>Change control</small></h3>
+<p class="def">시스템의 변경을 계획·영향평가·승인·시험·기록하는 절차.</p>
+<div class="row"><b>쉽게 말하면</b><span>개정 전에 결재받고, 개정 후 확인하는 절차.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI는 모델 버전·프롬프트·RAG 색인 범위·가드레일 규칙·임계값이 구성 항목이다(i&amp;CP 제안).</span></div>
+<div class="where">교안: Chapter 4</div></article>
+<article class="term" id="t-audittrail" data-cat="qa" data-hay="점검기록 audit trail (관용 표기: 감사추적) 누가·언제·무엇을·왜 바꿨는지 시스템이 자동으로 남기는 기록. 원래 값도 보존한다. 지울 수 없는 변경 블랙박스. ai가 만든 초안의 생성·수정·승인도 추적할 수 있어야 한다(주의사항 ⑨, 관리 포인트 ⑤).">
+<h3>점검기록<small>Audit Trail (관용 표기: 감사추적)</small></h3>
+<p class="def">누가·언제·무엇을·왜 바꿨는지 시스템이 자동으로 남기는 기록. 원래 값도 보존한다.</p>
+<div class="row"><b>쉽게 말하면</b><span>지울 수 없는 변경 블랙박스.</span></div>
+<div class="row gmp"><b>GMP에서는</b><span>AI가 만든 초안의 생성·수정·승인도 추적할 수 있어야 한다(주의사항 ⑨, 관리 포인트 ⑤).</span></div>
+<div class="where">교안: Chapter 3(시연 ②) · Chapter 4(관리 포인트 ⑤)</div></article></div></section>
+<div class="empty" id="empty">찾는 용어가 없습니다. 다른 말로 찾아보세요.</div>
+<section id="quiz" aria-labelledby="quiz-h">
+<h2 id="quiz-h">연습 문제 20문항</h2>
+<p class="note">답을 모두 고른 뒤 「채점하기」를 누르면 점수와 해설이 나옵니다. 이름을 적으면 이름·소속·답안·점수·제출 시각이 교육 운영용 구글 시트로 보내집니다. 교육 운영에만 쓰고 교육이 끝나면 지웁니다. 이름을 비워 두면 보내지 않습니다.</p>
+<div class="who"><label for="tname">이름</label><input id="tname" maxlength="40" autocomplete="name"><label for="torg">소속</label><input id="torg" maxlength="60" autocomplete="organization"></div><ol class="qs"><li class="qq" data-ans="3" id="q1"><p class="stem"><span>01</span>대규모 언어 모델(LLM)이 답을 만드는 방식으로 가장 알맞은 것은?<span class="cat">AI 기본</span></p><div class="opts"><label><input type="radio" name="q1" id="q1o1" value="1"><span>① 사내 데이터베이스에서 맞는 답을 찾아 그대로 보여 준다</span></label><label><input type="radio" name="q1" id="q1o2" value="2"><span>② 질문할 때마다 인터넷을 검색해 최신 결과를 요약해 보여 준다</span></label><label><input type="radio" name="q1" id="q1o3" value="3"><span>③ 학습한 글을 바탕으로 다음에 올 말을 확률로 골라 이어 쓴다</span></label><label><input type="radio" name="q1" id="q1o4" value="4"><span>④ 사람이 미리 정해 둔 규칙표에 따라 알맞은 답을 고른다</span></label></div><div class="why"><b>정답 ③</b> — LLM은 &#x27;그럴듯한 다음 말&#x27;을 고르는 모델이다. 그래서 그럴듯하지만 틀린 답(환각)이 나올 수 있다. <a href="#t-llm">용어 보기</a></div></li><li class="qq" data-ans="1" id="q2"><p class="stem"><span>02</span>AI 초안에 자료에 없는 시험기준서 번호가 그럴듯하게 들어가 있었다. 이 현상의 이름과 처리로 알맞은 것은?<span class="cat">AI 기본</span></p><div class="opts"><label><input type="radio" name="q2" id="q2o1" value="1"><span>① 환각 — 자료에 없으면 [확인 필요]로 두고 기초 자료로 확인한다</span></label><label><input type="radio" name="q2" id="q2o2" value="2"><span>② 비결정성 — 같은 요청을 다시 실행하면 번호가 바로잡힌다</span></label><label><input type="radio" name="q2" id="q2o3" value="3"><span>③ 미세 조정 부족 — 회사 문서로 추가 학습시키면 번호가 저절로 바로잡힌다</span></label><label><input type="radio" name="q2" id="q2o4" value="4"><span>④ 가드레일 오류 — 출력 안전장치가 번호를 새로 만들어 넣었다</span></label></div><div class="why"><b>정답 ①</b> — 자료에 없는 내용을 만들어 넣는 것이 환각이다. 다시 실행해도 또 다른 번호를 지어낼 수 있다. <a href="#t-halluc">용어 보기</a></div></li><li class="qq" data-ans="4" id="q3"><p class="stem"><span>03</span>같은 질문을 두 번 넣었더니 답이 달랐다. 강사 화면과 수강생 화면의 결과가 다른 것도 같은 이유다. 이 성질은?<span class="cat">AI 기본</span></p><div class="opts"><label><input type="radio" name="q3" id="q3o1" value="1"><span>① 결정론적</span></label><label><input type="radio" name="q3" id="q3o2" value="2"><span>② 회귀</span></label><label><input type="radio" name="q3" id="q3o3" value="3"><span>③ 경계값</span></label><label><input type="radio" name="q3" id="q3o4" value="4"><span>④ 비결정성</span></label></div><div class="why"><b>정답 ④</b> — 생성형 AI는 같은 입력에도 다른 출력이 나올 수 있다. 그래서 사전 실행 기록을 &#x27;기준 결과&#x27;로 보관한다. <a href="#t-nondet">용어 보기</a></div></li><li class="qq" data-ans="2" id="q4"><p class="stem"><span>04</span>검색 증강 생성(RAG)을 설계할 때 먼저 정해야 할 것으로 가장 알맞은 것은?<span class="cat">AI 기본</span></p><div class="opts"><label><input type="radio" name="q4" id="q4o1" value="1"><span>① 답변 길이와 출력 형식을 정하고 사용자 만족도를 평가한다</span></label><label><input type="radio" name="q4" id="q4o2" value="2"><span>② 색인할 문서 범위를 현행 승인 문서로 정하고 위험평가한다</span></label><label><input type="radio" name="q4" id="q4o3" value="3"><span>③ 질문 횟수 한도를 정하고 응답 속도를 반복해 시험한다</span></label><label><input type="radio" name="q4" id="q4o4" value="4"><span>④ 쓸 모델 회사를 정하고 요금제와 사용량을 비교한다</span></label></div><div class="why"><b>정답 ②</b> — RAG는 오픈북 시험과 같다. 색인한 문서가 옛판이면 답도 옛판 기준이 된다(주의사항 ⑦). <a href="#t-rag">용어 보기</a></div></li><li class="qq" data-ans="2" id="q5"><p class="stem"><span>05</span>EU Annex 22 초안(2025.7)에서 생성형 AI·LLM의 위치로 맞는 것은?<span class="cat">AI 기본</span></p><div class="opts"><label><input type="radio" name="q5" id="q5o1" value="1"><span>① 중요 GMP 용도에 생성형 AI 사용을 권장하고 그 요건을 정한다</span></label><label><input type="radio" name="q5" id="q5o2" value="2"><span>② 중요 용도에서 제외하고, 비중요 용도는 사람 책임 아래 원칙을 참고하게 한다</span></label><label><input type="radio" name="q5" id="q5o3" value="3"><span>③ 중요·비중요를 가리지 않고 모든 GMP 용도에서 생성형 AI 사용을 전면 금지한다</span></label><label><input type="radio" name="q5" id="q5o4" value="4"><span>④ 이미 최종 시행되어 모든 제조소에 의무로 적용되고 있다</span></label></div><div class="why"><b>정답 ②</b> — Annex 22는 아직 초안이다. 정적·결정론적 모델을 직접 대상으로 하고 생성형 AI는 중요 용도에서 제외한다. <a href="#t-genai">용어 보기</a></div></li><li class="qq" data-ans="4" id="q6"><p class="stem"><span>06</span>다음 중 &#x27;하네스&#x27;를 가장 잘 설명한 것은?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q6" id="q6o1" value="1"><span>① AI 모델 그 자체 — 학습으로 정해진 모델 내부의 값</span></label><label><input type="radio" name="q6" id="q6o2" value="2"><span>② AI 서비스의 요금제와 사용량 한도를 묶어 부르는 말</span></label><label><input type="radio" name="q6" id="q6o3" value="3"><span>③ AI가 만든 최종 결과물과, 그 결과물에 함께 붙는 사용 설명서 묶음</span></label><label><input type="radio" name="q6" id="q6o4" value="4"><span>④ 모델이 일하는 작업 체계 — 규칙·스킬·훅·권한·검토·기록의 묶음</span></label></div><div class="why"><b>정답 ④</b> — 하네스는 모델이 아니라 모델을 둘러싼 체계다. 그래서 하네스 자체도 버전·변경 이력을 관리한다. <a href="#t-harness">용어 보기</a></div></li><li class="qq" data-ans="1" id="q7"><p class="stem"><span>07</span>명령 실행 직전에 자동으로 실행되어 위험한 명령(예: 폴더 통째 삭제)을 막는 장치는?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q7" id="q7o1" value="1"><span>① 훅</span></label><label><input type="radio" name="q7" id="q7o2" value="2"><span>② 스킬</span></label><label><input type="radio" name="q7" id="q7o3" value="3"><span>③ 커밋</span></label><label><input type="radio" name="q7" id="q7o4" value="4"><span>④ 평가셋</span></label></div><div class="why"><b>정답 ①</b> — 훅은 정해진 시점에 자동으로 도는 점검 프로그램이다. 중요한 훅은 실제로 막는지 시험해야 한다(C-9). <a href="#t-hook">용어 보기</a></div></li><li class="qq" data-ans="3" id="q8"><p class="stem"><span>08</span>&#x27;가드레일&#x27;에 대한 설명으로 맞지 않는 것은?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q8" id="q8o1" value="1"><span>① 범위 밖 요청이나 개인정보 입력을 막는 입력 안전장치가 있다</span></label><label><input type="radio" name="q8" id="q8o2" value="2"><span>② 금지 결론을 탐지해 표시하는 출력 안전장치가 있다</span></label><label><input type="radio" name="q8" id="q8o3" value="3"><span>③ 가드레일을 걸면 결과가 정확해지므로 사람 검토가 필요 없다</span></label><label><input type="radio" name="q8" id="q8o4" value="4"><span>④ 가드레일이 실제로 막는지 시험으로 확인해야 한다</span></label></div><div class="why"><b>정답 ③</b> — 가드레일은 길 밖으로 나가는 것을 막을 뿐, 정확성을 보증하지 않는다. 사람의 검토와 시험은 그대로 필요하다. <a href="#t-guardrail">용어 보기</a></div></li><li class="qq" data-ans="4" id="q9"><p class="stem"><span>09</span>에이전트가 스스로 시험 스크립트를 만들어 돌리고 &quot;14개 시험 모두 통과&quot;라고 보고했다. 알맞은 판단은?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q9" id="q9o1" value="1"><span>① AI가 직접 시험했으므로 밸리데이션 증거로 그대로 쓴다</span></label><label><input type="radio" name="q9" id="q9o2" value="2"><span>② 다른 회사 AI가 같은 시험을 다시 돌려 &#x27;통과&#x27;에 동의하면 증거로 쓴다</span></label><label><input type="radio" name="q9" id="q9o3" value="3"><span>③ 시험이 10개를 넘고 모두 통과했으므로 OQ를 생략한다</span></label><label><input type="radio" name="q9" id="q9o4" value="4"><span>④ 참고 정보로 두고, 시험 기록을 사람이 검토해 채택 여부를 정한다</span></label></div><div class="why"><b>정답 ④</b> — 숙제를 낸 학생의 자기 채점과 같다. 대상 빌드·스크립트·기대값·실제값이 식별되는 기록이어야 사람이 검토해 채택할 수 있다. <a href="#t-selfcheck">용어 보기</a></div></li><li class="qq" data-ans="2" id="q10"><p class="stem"><span>10</span>세 회사의 AI가 같은 지적을 했다. 이 지적의 처리로 가장 알맞은 것은?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q10" id="q10o1" value="1"><span>① 세 모델이 같은 의견이므로 맞다고 보고 바로 반영한다</span></label><label><input type="radio" name="q10" id="q10o2" value="2"><span>② 기초 자료·시험 기록으로 사람이 판정하고 반영 여부·사유를 남긴다</span></label><label><input type="radio" name="q10" id="q10o3" value="3"><span>③ 세 모델 중 다수가 동의한 지적만 남기고 나머지는 버린다</span></label><label><input type="radio" name="q10" id="q10o4" value="4"><span>④ 가장 성능이 좋다고 알려진 모델 하나의 판단을 골라 그대로 따른다</span></label></div><div class="why"><b>정답 ②</b> — 모델 간 일치는 증거가 아니다. 한 모델만 찾은 지적이 중요할 때도 있다. <a href="#t-crossreview">용어 보기</a></div></li><li class="qq" data-ans="1" id="q11"><p class="stem"><span>11</span>AI가 판단하기 어려운 입력을 받았을 때 결론을 내지 않고 사람에게 넘기도록 설계한 것은?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q11" id="q11o1" value="1"><span>① 미결정 경로</span></label><label><input type="radio" name="q11" id="q11o2" value="2"><span>② 미세 조정</span></label><label><input type="radio" name="q11" id="q11o3" value="3"><span>③ 푸시</span></label><label><input type="radio" name="q11" id="q11o4" value="4"><span>④ 토큰 사용 한도</span></label></div><div class="why"><b>정답 ①</b> — 억지로 답하게 하면 환각이 늘어난다. 미결정·이상은 사람 검토와 일탈 처리로 연결한다(D-9). <a href="#t-undecided">용어 보기</a></div></li><li class="qq" data-ans="3" id="q12"><p class="stem"><span>12</span>작성과 검토를 같은 AI 세션이 모두 맡지 않도록, 검토 역할만 따로 띄운 에이전트를 무엇이라 하는가?<span class="cat">에이전트·하네스</span></p><div class="opts"><label><input type="radio" name="q12" id="q12o1" value="1"><span>① 브랜치</span></label><label><input type="radio" name="q12" id="q12o2" value="2"><span>② 커넥터</span></label><label><input type="radio" name="q12" id="q12o3" value="3"><span>③ 서브에이전트</span></label><label><input type="radio" name="q12" id="q12o4" value="4"><span>④ 헤드리스 브라우저</span></label></div><div class="why"><b>정답 ③</b> — 역할이 정해진 서브에이전트나 다른 회사의 AI에게 검토를 맡겨 &#x27;자기 글 자기 검토&#x27;를 피한다(C-4). <a href="#t-subagent">용어 보기</a></div></li><li class="qq" data-ans="2" id="q13"><p class="stem"><span>13</span>git에서 &#x27;커밋&#x27;의 뜻으로 맞는 것은?<span class="cat">버전 관리·개발 도구</span></p><div class="opts"><label><input type="radio" name="q13" id="q13o1" value="1"><span>① 내 PC의 변경을 공유 서버의 저장소로 올리는 것</span></label><label><input type="radio" name="q13" id="q13o2" value="2"><span>② 바뀐 파일을 한 판으로 확정해 설명과 함께 이력에 남기는 것</span></label><label><input type="radio" name="q13" id="q13o3" value="3"><span>③ 다른 사람의 원격 저장소 전체를 내 PC로 처음 복사해 오는 것</span></label><label><input type="radio" name="q13" id="q13o4" value="4"><span>④ 지난 판의 파일을 이력에서 흔적 없이 완전히 지우는 것</span></label></div><div class="why"><b>정답 ②</b> — 커밋 = 개정이력표에 한 줄을 쓰고 개정판을 확정하는 것. <a href="#t-commit">용어 보기</a></div></li><li class="qq" data-ans="4" id="q14"><p class="stem"><span>14</span>내 PC에서 커밋까지 했다. 같은 브랜치를 쓰는 동료가 원격 저장소에서 내 변경을 볼 수 있게 하려면 다음에 할 일은?<span class="cat">버전 관리·개발 도구</span></p><div class="opts"><label><input type="radio" name="q14" id="q14o1" value="1"><span>① 풀(pull)</span></label><label><input type="radio" name="q14" id="q14o2" value="2"><span>② 클론(clone)</span></label><label><input type="radio" name="q14" id="q14o3" value="3"><span>③ 해시(hash)</span></label><label><input type="radio" name="q14" id="q14o4" value="4"><span>④ 푸시(push)</span></label></div><div class="why"><b>정답 ④</b> — 커밋은 내 저장소에만 기록된다. 푸시해야 공유 원격 저장소에 반영된다. <a href="#t-push">용어 보기</a></div></li><li class="qq" data-ans="3" id="q15"><p class="stem"><span>15</span>하네스의 규칙 파일·스킬·검토 지시문을 git으로 관리할 때 GMP 관점에서 얻는 것으로 가장 알맞은 것은?<span class="cat">버전 관리·개발 도구</span></p><div class="opts"><label><input type="radio" name="q15" id="q15o1" value="1"><span>① 규칙 파일을 git에 두면 AI의 답이 항상 정확해진다</span></label><label><input type="radio" name="q15" id="q15o2" value="2"><span>② 커밋하는 순간 GMP 전자서명·승인 요건이 자동으로 충족된다</span></label><label><input type="radio" name="q15" id="q15o3" value="3"><span>③ 변경 내용과 메시지가 이력으로 남아 변경관리의 재료가 된다</span></label><label><input type="radio" name="q15" id="q15o4" value="4"><span>④ git을 쓰면 공급업체 평가와 변경 승인이 필요 없어진다</span></label></div><div class="why"><b>정답 ③</b> — git 이력은 변경관리의 좋은 재료다. 다만 사유는 사람이 쓰고 작성자·시각은 설정값이므로 신원 확인·이력 보호·승인은 별도 통제가 필요하다(i&amp;CP 견해). <a href="#t-git">용어 보기</a></div></li><li class="qq" data-ans="1" id="q16"><p class="stem"><span>16</span>검토 전과 후에 초안 파일의 SHA-256 해시 값을 쟀더니 같았다. 이것으로 확인되는 것은?<span class="cat">버전 관리·개발 도구</span></p><div class="opts"><label><input type="radio" name="q16" id="q16o1" value="1"><span>① 두 측정 시점의 파일 내용이 같다</span></label><label><input type="radio" name="q16" id="q16o2" value="2"><span>② 초안의 내용이 기초 자료와 맞는다</span></label><label><input type="radio" name="q16" id="q16o3" value="3"><span>③ 검토자가 초안의 오류를 모두 찾았다</span></label><label><input type="radio" name="q16" id="q16o4" value="4"><span>④ 파일이 서버 저장소에 푸시되었다</span></label></div><div class="why"><b>정답 ①</b> — 해시는 측정한 두 시점의 내용이 같은지를 보여 준다. 내용이 맞다는 뜻이 아니며, 검토 중 변경을 막는 것은 읽기 전용 실행 같은 통제다(B-7). <a href="#t-hash">용어 보기</a></div></li><li class="qq" data-ans="4" id="q17"><p class="stem"><span>17</span>API 키를 다루는 방법으로 맞는 것은?<span class="cat">버전 관리·개발 도구</span></p><div class="opts"><label><input type="radio" name="q17" id="q17o1" value="1"><span>① 규칙 파일에 적어 두고 AI가 매번 읽게 한다</span></label><label><input type="radio" name="q17" id="q17o2" value="2"><span>② 저장소에 함께 커밋해 두어 잃어버리지 않게 한다</span></label><label><input type="radio" name="q17" id="q17o3" value="3"><span>③ AI 대화창에 붙여 넣고 설정을 대신 부탁한다</span></label><label><input type="radio" name="q17" id="q17o4" value="4"><span>④ AI 작업 공간·저장소와 분리해 따로 보관한다</span></label></div><div class="why"><b>정답 ④</b> — API 키는 출입증과 같은 자격 증명이다. 노출되면 다른 사람이 내 이름으로 쓸 수 있다(C-7). <a href="#t-apikey">용어 보기</a></div></li><li class="qq" data-ans="2" id="q18"><p class="stem"><span>18</span>보고 기한이 &#x27;인지 후 24시간 이내&#x27;일 때 경계값 시험에 꼭 넣어야 할 입력은?<span class="cat">밸리데이션·관리</span></p><div class="opts"><label><input type="radio" name="q18" id="q18o1" value="1"><span>① 인지 후 12시간과 18시간</span></label><label><input type="radio" name="q18" id="q18o2" value="2"><span>② 인지 후 정확히 24시간과 24시간 1분</span></label><label><input type="radio" name="q18" id="q18o3" value="3"><span>③ 인지 후 3일과 7일</span></label><label><input type="radio" name="q18" id="q18o4" value="4"><span>④ 인지일시를 비운 입력과 날짜 형식이 틀린 입력</span></label></div><div class="why"><b>정답 ②</b> — 결함은 경계에서 난다. <a href="#t-boundary">용어 보기</a></div></li><li class="qq" data-ans="3" id="q19"><p class="stem"><span>19</span>결함을 고친 v1.0에서 고친 시험만 다시 하지 않고, 같은 함수를 지나는 정상 등록 시험도 다시 했다. 이 시험은?<span class="cat">밸리데이션·관리</span></p><div class="opts"><label><input type="radio" name="q19" id="q19o1" value="1"><span>① 경계값 시험</span></label><label><input type="radio" name="q19" id="q19o2" value="2"><span>② 평가셋 시험</span></label><label><input type="radio" name="q19" id="q19o3" value="3"><span>③ 회귀 시험</span></label><label><input type="radio" name="q19" id="q19o4" value="4"><span>④ 교차 검토</span></label></div><div class="why"><b>정답 ③</b> — 회귀 시험은 고친 곳 때문에 기존 기능이 깨지지 않았는지 확인한다. <a href="#t-regression">용어 보기</a></div></li><li class="qq" data-ans="1" id="q20"><p class="stem"><span>20</span>AI 모델 버전이 바뀌었다. 관리 포인트에 따른 처리로 가장 알맞은 것은?<span class="cat">밸리데이션·관리</span></p><div class="opts"><label><input type="radio" name="q20" id="q20o1" value="1"><span>① 변경관리로 처리해 영향평가와 회귀 시험을 한다</span></label><label><input type="radio" name="q20" id="q20o2" value="2"><span>② 같은 회사의 모델이므로 기록만 하고 그대로 쓴다</span></label><label><input type="radio" name="q20" id="q20o3" value="3"><span>③ 사용자 불편을 줄이려고 알리지 않고 바로 바꾼다</span></label><label><input type="radio" name="q20" id="q20o4" value="4"><span>④ 이전 버전의 점검기록을 지우고 새로 시작한다</span></label></div><div class="why"><b>정답 ①</b> — 모델·프롬프트·규칙은 구성 항목이다. 바뀌면 결과가 바뀌므로 변경관리 대상이고, 평가셋으로 다시 확인한다(관리 포인트 ③·⑥). <a href="#t-changectl">용어 보기</a></div></li></ol>
+<div class="actions"><button class="btn" type="button" id="grade">채점하기</button><button class="btn sec" type="button" id="reset">다시 풀기</button><span id="score" role="status"></span><span id="sendstat" role="status"></span></div>
+</section>
+<footer>교육용 가상 자료(TRN제약·DEV-LOG)와 연결된 설명입니다. 조항·문서 현황 확인 기준일 2026.10.28. · 문의 jmkim@incpcorp.com<br>ⓒ 2026 아이앤씨피(I&amp;CP) · 무단 전재·복제 금지</footer>
+</main>
+<script>
+(function(){
+  const chips=[...document.querySelectorAll('.chip')], q=document.getElementById('q');
+  let f='all';
+  function apply(){
+    const s=q.value.trim().toLowerCase(); let shown=0;
+    document.querySelectorAll('article.term').forEach(a=>{
+      const ok=(f==='all'||a.dataset.cat===f)&&(!s||a.dataset.hay.includes(s)||a.querySelector('h3').textContent.toLowerCase().includes(s));
+      a.hidden=!ok; if(ok) shown++; });
+    document.querySelectorAll('section.cat').forEach(sec=>{ sec.hidden=![...sec.querySelectorAll('article.term')].some(a=>!a.hidden); });
+    document.getElementById('empty').style.display=shown?'none':'block';
+  }
+  chips.forEach(c=>c.addEventListener('click',()=>{f=c.dataset.f;chips.forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));apply();}));
+  q.addEventListener('input',apply);
+  const qs=[...document.querySelectorAll('li.qq')], score=document.getElementById('score');
+  document.getElementById('grade').addEventListener('click',()=>{
+    let right=0, blank=0;
+    qs.forEach(li=>{
+      const ans=li.dataset.ans, sel=li.querySelector('input:checked');
+      li.querySelectorAll('label').forEach(l=>{l.classList.remove('right','wrong');
+        const v=l.querySelector('input').value; if(v===ans) l.classList.add('right'); else if(sel&&sel.value===v) l.classList.add('wrong');});
+      li.classList.add('done'); if(!sel) blank++; else if(sel.value===ans) right++;
+    });
+    score.textContent=`${right} / ${qs.length}문항 정답`+(blank?` · 고르지 않은 문항 ${blank}개`:'');
+    send(right);
+  });
+  const ENDPOINT="https://script.google.com/macros/s/AKfycbxAU7rfX283iDxm78emeolVb0TEtDnScFYmR8dF0AmrlMQenY4iRT8EUR-svvMxwJxL/exec", EXAM='donga-20261105-ai-terms-v1', stat=document.getElementById('sendstat');
+  let sent=false, busy=false, sid='';
+  const lock=v=>qs.forEach(li=>li.querySelectorAll('input').forEach(i=>i.disabled=v));
+  async function send(right){
+    const name=document.getElementById('tname').value.trim(), org=document.getElementById('torg').value.trim();
+    if(busy) return;
+    if(sent){stat.textContent='이미 보냈습니다. 다시 풀려면 「다시 풀기」를 누르세요.';return;}
+    if(!name){stat.textContent='이름이 없어 보내지 않았습니다.';return;}
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ENDPOINT)){stat.textContent='저장 주소가 설정되지 않아 보내지 않았습니다.';return;}
+    const answers=qs.map(li=>{const c=li.querySelector('input:checked');return c?Number(c.value):0;});
+    if(!sid) sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    busy=true; lock(true); stat.textContent='보내는 중…';
+    try{
+      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({exam:EXAM,sid,name,org,answers,score:right})});
+      sent=true; stat.textContent='결과를 보냈습니다(제출 번호 '+sid.slice(0,8)+'). 저장 여부는 강사가 시트에서 확인합니다.';
+    }catch(e){lock(false); stat.textContent='전송 결과를 확인하지 못했습니다. 인터넷 연결을 확인하고 「채점하기」를 다시 누르세요.';}
+    busy=false;
+  }
+  document.getElementById('reset').addEventListener('click',()=>{
+    if(busy) return;
+    sent=false; sid=''; lock(false); stat.textContent='';
+    qs.forEach(li=>{li.classList.remove('done');li.querySelectorAll('input').forEach(i=>i.checked=false);li.querySelectorAll('label').forEach(l=>l.classList.remove('right','wrong'));});
+    score.textContent=''; document.getElementById('quiz').scrollIntoView();
+  });
+})();
+</script></body></html>
