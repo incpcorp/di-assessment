@@ -11,7 +11,7 @@
     '시험담당자 — 일반독성', '시험담당자 — 임상병리·분석', '시험담당자 — 병리', '시험담당자 — 유전독성·기타 분야',
     '실험동물 관리·사육', '신뢰성보증부서(QAU)', '자료보관책임자(아카이브)', 'IT·컴퓨터화 시스템 관리',
     '시설·장비 관리', '시험계획서·보고서·문서 관리', '시험 의뢰자(스폰서)', '학생·연수생', '기타'];
-  function isGlpBank(id) { return id === 'glp' || id === 'kit-b90'; }
+  function isGlpBank(id) { return id === 'glp' || id === 'kit-b90' || id === 'kit-val90'; }
   function jobsFor() { return isGlpBank(aud().bank) ? GLP_JOBS : JOBS; }
   var CAREERS = ['학생', '1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
 
