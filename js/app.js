@@ -169,7 +169,7 @@
       el('p', { text: a.name + (isCourse() ? ' — 교육 내용 확인용입니다.' : ' 대상 진단입니다.') + ' 결과 리포트와 교육 효과 분석에 쓰입니다.' }),
       el('div', { class: 'form-grid' }, [
         field('f-name', '이름', true, txt('f-name', 'name', '홍길동', 40)),
-        field('f-org', a.maturity === 'org' ? '소속 회사' : (isGlpBank(a.bank) ? '소속 기관' : (a.bank === 'gmp' ? '소속(학교·회사)' : '소속 회사')), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (isGlpBank(a.bank) ? '예: 국가독성과학연구소' : (a.bank === 'gmp' ? '예: ○○대학교 생명공학과' : '예: ㈜○○제약')), 80)),
+        field('f-org', a.maturity === 'org' ? '소속 회사' : (isGlpBank(a.bank) ? '소속 기관' : ((a.bank === 'gmp' || a.bank === 'yt-di5') ? '소속(학교·회사)' : '소속 회사')), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (isGlpBank(a.bank) ? '예: 국가독성과학연구소' : ((a.bank === 'gmp' || a.bank === 'yt-di5') ? '예: ○○대학교 생명공학과' : '예: ㈜○○제약')), 80)),
         field('f-dept', a.maturity === 'personal' ? '학과·부서' : '부서', false, txt('f-dept', 'dept', '', 60)),
         field('f-job', isGlpBank(aud().bank) ? '직무(GLP 역할)' : '직무', false, sel('f-job', 'job', jobsFor())),
         field('f-career', '경력', false, sel('f-career', 'career', CAREERS)),
