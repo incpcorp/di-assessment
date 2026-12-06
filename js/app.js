@@ -19,6 +19,10 @@
     'yt-di5': {
       guide: '각 편 마지막 화면에 나온 「이 편의 핵심 단어」를 1편부터 5편까지 순서대로 적어 주세요. 10문항 점수와는 따로 봅니다.',
       items: [['K1', '1편'], ['K2', '2편'], ['K3', '3편'], ['K4', '4편'], ['K5', '5편']]
+    },
+    'yt-adv8': {
+      guide: '각 편 마지막 화면에 나온 「이 편의 핵심 단어」를 심화 1편부터 8편까지 순서대로 적어 주세요. 16문항 점수와는 따로 봅니다.',
+      items: [['K1', '심화 1편'], ['K2', '심화 2편'], ['K3', '심화 3편'], ['K4', '심화 4편'], ['K5', '심화 5편'], ['K6', '심화 6편'], ['K7', '심화 7편'], ['K8', '심화 8편']]
     }
   };
   var KW_MAX = 30;
@@ -182,7 +186,7 @@
       el('p', { text: a.name + (isCourse() ? ' — 교육 내용 확인용입니다.' : ' 대상 진단입니다.') + ' 결과 리포트와 교육 효과 분석에 쓰입니다.' }),
       el('div', { class: 'form-grid' }, [
         field('f-name', '이름', true, txt('f-name', 'name', '홍길동', 40)),
-        field('f-org', a.maturity === 'org' ? '소속 회사' : (isGlpBank(a.bank) ? '소속 기관' : ((a.bank === 'gmp' || a.bank === 'yt-di5') ? '소속(학교·회사)' : '소속 회사')), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (isGlpBank(a.bank) ? '예: 국가독성과학연구소' : ((a.bank === 'gmp' || a.bank === 'yt-di5') ? '예: ○○대학교 생명공학과' : '예: ㈜○○제약')), 80)),
+        field('f-org', a.maturity === 'org' ? '소속 회사' : (isGlpBank(a.bank) ? '소속 기관' : ((a.bank === 'gmp' || a.bank === 'yt-di5' || a.bank === 'yt-adv8') ? '소속(학교·회사)' : '소속 회사')), true, txt('f-org', 'org', a.maturity === 'org' ? '예: ㈜○○제약' : (isGlpBank(a.bank) ? '예: 국가독성과학연구소' : ((a.bank === 'gmp' || a.bank === 'yt-di5' || a.bank === 'yt-adv8') ? '예: ○○대학교 생명공학과' : '예: ㈜○○제약')), 80)),
         field('f-dept', a.maturity === 'personal' ? '학과·부서' : '부서', false, txt('f-dept', 'dept', '', 60)),
         field('f-job', isGlpBank(aud().bank) ? '직무(GLP 역할)' : '직무', false, sel('f-job', 'job', jobsFor())),
         field('f-career', '경력', false, sel('f-career', 'career', CAREERS)),
