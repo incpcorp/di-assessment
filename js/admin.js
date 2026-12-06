@@ -406,6 +406,14 @@
       return o;
     });
     var out = [['요약', summary], ['응시자', people], [course ? '장별' : '영역별', domains]];
+    // 편별 핵심 단어(yt-di5): 응시자가 적은 그대로, 이 평가의 응시자 모두(칸이 없으면 빈칸). 채점은 비공개 도구로 따로 한다.
+    var kwRows = bk !== 'yt-di5' ? [] : list.map(function (r) {
+      var kw = r.answers && r.answers.KW && typeof r.answers.KW === 'object' ? r.answers.KW : {};
+      var o = { '제출ID': r.id, '제출일시': D.fmtDate(r.submittedAt), '회차코드': r.cohort || '', '이름': r.profile.name, '소속': r.profile.org };
+      ['K1', 'K2', 'K3', 'K4', 'K5'].forEach(function (k, i) { o[(i + 1) + '편'] = kw[k] == null ? '' : String(kw[k]); });
+      return o;
+    });
+    if (kwRows.length) out.push(['핵심단어', kwRows]);
     if (hk) {
       out.push(['문항분석', A.items.map(function (s) {
         var q = D.QS[s.id], top = Object.keys(s.picks).sort(function (a, b) { return s.picks[b] - s.picks[a]; })[0];

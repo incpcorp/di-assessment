@@ -14,6 +14,14 @@
   function isGlpBank(id) { return id === 'glp' || id === 'kit-b90' || id === 'kit-val90'; }
   function jobsFor() { return isGlpBank(aud().bank) ? GLP_JOBS : JOBS; }
   var CAREERS = ['학생', '1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
+  // 교육 후 평가와 따로 받는 칸(점수에 들어가지 않음). 정답 단어는 공개 파일에 두지 않는다.
+  var KEYWORD_SETS = {
+    'yt-di5': {
+      guide: '각 편 마지막 화면에 나온 「이 편의 핵심 단어」를 1편부터 5편까지 순서대로 적어 주세요. 10문항 점수와는 따로 봅니다.',
+      items: [['K1', '1편'], ['K2', '2편'], ['K3', '3편'], ['K4', '4편'], ['K5', '5편']]
+    }
+  };
+  var KW_MAX = 30;
 
   function params() {
     var out = {};
@@ -46,9 +54,13 @@
   function isCourse() { return bank().kind === 'course'; }
   function hasQuiz() { return aud().questions.length > 0; }
   function hasMat() { return !!aud().maturity; }
+  function kwSet() { return KEYWORD_SETS[aud().bank] || null; }
+  function kwVals() { var v = st.answers.KW; return v && typeof v === 'object' ? v : {}; }
+  function kwMiss() { var s = kwSet(), v = kwVals(); return s ? s.items.filter(function (it) { return !String(v[it[0]] || '').trim(); }) : []; }
   // 대상에 따라 단계가 달라짐: 교육 후 평가=지식만, GLP 진단=성숙도만
   function flow() {
     var f = ['start', 'info'];
+    if (kwSet()) f.push('keywords');
     if (hasQuiz()) f.push('quiz');
     if (hasMat()) f.push('maturity');
     return f.concat(['review', 'result']);
@@ -87,7 +99,7 @@
     stepsEl.innerHTML = '';
     stepsEl.hidden = gate.state !== 'ok';
     if (gate.state !== 'ok') return;
-    var names = { start: noun() + ' 안내', info: '응시자 정보', quiz: quizName(), maturity: D.matLabel(aud().maturity), review: '제출', result: '결과' };
+    var names = { start: noun() + ' 안내', info: '응시자 정보', keywords: '핵심 단어', quiz: quizName(), maturity: D.matLabel(aud().maturity), review: '제출', result: '결과' };
     var f = flow(), idx = f.indexOf(st.step);
     f.forEach(function (s, i) {
       stepsEl.appendChild(el('span', { class: i === idx ? 'on' : (i < idx ? 'done' : ''), text: (i + 1) + '. ' + names[s] }));
@@ -97,7 +109,7 @@
   function render() {
     renderSteps();
     view.innerHTML = '';
-    var fn = gate.state !== 'ok' ? vGate : ({ start: vStart, info: vInfo, quiz: vQuiz, maturity: vMaturity, review: vReview, result: vResult }[st.step] || vStart);
+    var fn = gate.state !== 'ok' ? vGate : ({ start: vStart, info: vInfo, keywords: vKeywords, quiz: vQuiz, maturity: vMaturity, review: vReview, result: vResult }[st.step] || vStart);
     view.appendChild(fn());
     view.appendChild(D.footer(gate.state === 'ok' && st.audience ? aud().bank : null));
   }
@@ -140,6 +152,7 @@
       el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('tbody', {}, [
         el('tr', {}, [el('td', { text: '응시 대상' }), el('td', {}, [el('b', { text: a.name }), el('span', { class: 'small muted', text: '  (응시 링크로 지정됨)' })])]),
         el('tr', {}, [el('td', { text: '회차' }), el('td', { class: 'num', text: st.cohort })]),
+        kwSet() ? el('tr', {}, [el('td', { text: '편별 핵심 단어' }), el('td', { text: kwSet().items.length + '칸 (각 편 마지막 화면의 단어 입력 · 평가 점수에 들어가지 않음)' })]) : null,
         hasQuiz() ? el('tr', {}, [el('td', { text: quizName() }), el('td', { text: a.questions.length + '문항 (4지 선다' + (isCourse() ? ' · 실무 판단형' : '') + ')' })]) : null,
         hasMat() ? el('tr', {}, [el('td', { text: matName() }), el('td', { text: mItems().length + '문항 (6영역 × 3' + (mItems()[0].choices ? ' · 실무 시나리오 선택형' : '') + ')' })]) : null,
         el('tr', {}, [el('td', { text: '예상 시간' }), el('td', { text: '약 ' + a.minutes + '분' + (a.prepost ? ' · 교육 전후 사전/사후 각 1회' : ' · 1회 응시') })])
@@ -200,11 +213,42 @@
         if (errs.length) { errBox.textContent = errs.join('\n'); errBox.hidden = false; return; }
         if (!st.startedAt) st.startedAt = Date.now();
         go(nextOf('info'));
-      }, text: (hasQuiz() ? quizName() : matName()) + ' 시작' })
+      }, text: (kwSet() ? '핵심 단어 입력' : (hasQuiz() ? quizName() : matName())) + ' 시작' })
     ]));
     kids[kids.length - 1].style.marginTop = '16px';
     var form = el('form', { class: 'card', onsubmit: function (e) { e.preventDefault(); } }, kids);
     return form;
+  }
+
+  /* ── 2-1. 편별 핵심 단어 (yt-di5) ── */
+  function vKeywords() {
+    var s = kwSet(), errBox = el('div', { class: 'alert err', hidden: true });
+    if (!s) { st.step = 'start'; save(); return vStart(); }
+    if (!st.answers.KW || typeof st.answers.KW !== 'object') { st.answers.KW = {}; save(); }
+    var grid = el('div', { class: 'form-grid' }, s.items.map(function (it) {
+      var id = 'f-kw-' + it[0];
+      return field(id, it[1] + ' 핵심 단어', true, el('input', { id: id, value: kwVals()[it[0]] || '', maxlength: KW_MAX, autocomplete: 'off',
+        oninput: function (e) { st.answers.KW[it[0]] = e.target.value; save(); } }));
+    }));
+    return el('form', { class: 'card stack', onsubmit: function (e) { e.preventDefault(); } }, [
+      el('h2', {}, ['편별 핵심 단어 ', el('span', { class: 'en', text: 'Key words' })]),
+      el('p', { style: 'margin:0', text: s.guide }),
+      grid,
+      el('p', { class: 'small muted', style: 'margin:0', text: s.items.length + '칸을 모두 적어야 다음으로 넘어갑니다. 띄어쓰기·대소문자는 상관없고, 정확히 생각나지 않으면 기억나는 대로 적어 주세요.' }),
+      errBox,
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn ghost', type: 'button', onclick: function () { go(prevOf('keywords')); }, text: '이전' }),
+        el('div', { class: 'spacer' }),
+        el('button', { class: 'btn', type: 'button', onclick: function () {
+          s.items.forEach(function (it) { st.answers.KW[it[0]] = String(st.answers.KW[it[0]] || '').trim().slice(0, KW_MAX); });
+          s.items.forEach(function (it) { var inp = document.getElementById('f-kw-' + it[0]); if (inp) inp.value = st.answers.KW[it[0]]; });
+          save();
+          var miss = kwMiss();
+          if (miss.length) { errBox.textContent = miss.map(function (it) { return it[1]; }).join(', ') + ' 핵심 단어를 적어 주세요.'; errBox.hidden = false; return; }
+          go(nextOf('keywords'));
+        }, text: '다음: ' + (hasQuiz() ? quizName() : (hasMat() ? matName() : '제출 확인')) })
+      ])
+    ]);
   }
 
   /* ── 3. 지식 진단 ── */
@@ -329,8 +373,9 @@
     var a = aud();
     var qMiss = a.questions.filter(function (id) { return st.answers[id] == null; });
     var mMiss = mItems().filter(function (it) { return st.maturity[it.id] == null; });
+    var kMiss = kwMiss();
     var msg = el('div', { class: 'alert err', hidden: true });
-    var btn = el('button', { class: 'btn amber', type: 'button', disabled: qMiss.length || mMiss.length ? true : null, text: '제출하고 결과 보기' });
+    var btn = el('button', { class: 'btn amber', type: 'button', disabled: qMiss.length || mMiss.length || kMiss.length ? true : null, text: '제출하고 결과 보기' });
     btn.addEventListener('click', function () {
       btn.disabled = true; btn.textContent = '채점 중…'; msg.hidden = true;
       var payload = {
@@ -349,6 +394,7 @@
       });
     });
     var list = [];
+    if (kMiss.length) list.push(el('div', { class: 'alert info' }, ['핵심 단어 빈칸 ' + kMiss.length + '개 ', el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { go('keywords'); }, text: '핵심 단어로' })]));
     if (qMiss.length) list.push(el('div', { class: 'alert info' }, [quizName() + ' 미응답 ' + qMiss.length + '문항: ',
       el('span', {}, qMiss.map(function (id) { var i = a.questions.indexOf(id); return el('button', { class: 'btn ghost sm', type: 'button', style: 'margin:2px', onclick: function () { st.qi = i; go('quiz'); }, text: 'Q' + (i + 1) }); }))]));
     if (mMiss.length) list.push(el('div', { class: 'alert info' }, [matName() + ' 미응답 ' + mMiss.length + '문항 ', el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { go('maturity'); }, text: matName() + '으로' })]));
@@ -358,6 +404,7 @@
         el('tr', {}, [el('td', { text: '대상' }), el('td', { text: a.name + (st.phase ? ' · ' + st.phase + ' 진단' : '') })]),
         el('tr', {}, [el('td', { text: '응시자' }), el('td', { text: [st.profile.name, st.profile.org, st.profile.dept].filter(Boolean).join(' · ') })]),
         el('tr', {}, [el('td', { text: '회차 코드' }), el('td', { text: st.cohort || '(없음)' })]),
+        kwSet() ? el('tr', {}, [el('td', { text: '편별 핵심 단어' }), el('td', {}, [kwSet().items.map(function (it) { return it[1] + ' ' + (String(kwVals()[it[0]] || '').trim() || '(빈칸)'); }).join(' · ') + '  ', el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { go('keywords'); }, text: '수정' })])]) : null,
         hasQuiz() ? el('tr', {}, [el('td', { text: quizName() }), el('td', { class: 'num', text: (a.questions.length - qMiss.length) + ' / ' + a.questions.length + ' 응답' })]) : null,
         hasMat() ? el('tr', {}, [el('td', { text: matName() }), el('td', { class: 'num', text: (mItems().length - mMiss.length) + ' / ' + mItems().length + ' 응답' })]) : null
       ])])]),
@@ -371,6 +418,11 @@
   function vResult() {
     if (!st.result) { st.step = 'review'; return vReview(); }
     var box = D.renderReport({ profile: st.profile, audience: st.audience, phase: st.phase, cohort: st.cohort, submittedAt: st.submittedAt, result: st.result, maturityAnswers: st.maturity });
+    if (kwSet()) box.appendChild(el('div', { class: 'card stack' }, [
+      el('h3', {}, ['편별 핵심 단어 ', el('span', { class: 'en', text: 'Key words' })]),
+      el('div', { class: 'tbl-wrap' }, [el('table', {}, [el('tbody', {}, kwSet().items.map(function (it) { return el('tr', {}, [el('td', { text: it[1] }), el('td', { text: kwVals()[it[0]] || '' })]); }))])]),
+      el('p', { class: 'small muted', style: 'margin:0', text: '적은 단어는 위 점수와 따로 교육 담당자가 확인합니다.' })
+    ]));
     box.appendChild(el('div', { class: 'card row noprint' }, [
       el('span', { class: 'small muted', text: '결과가 저장되었습니다. 제출번호 ' + (st.savedId || st.submissionId) }),
       el('div', { class: 'spacer' }),
